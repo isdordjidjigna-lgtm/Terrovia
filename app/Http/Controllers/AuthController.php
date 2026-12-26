@@ -8,7 +8,6 @@ use App\Models\Utilisateur;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Authentification par jetons Laravel Sanctum.
@@ -67,9 +66,11 @@ class AuthController extends Controller
             ->first();
 
         if (! $utilisateur || ! Hash::check($donnees['mot_de_passe'], $utilisateur->mot_de_passe)) {
-            throw ValidationException::withMessages([
-                'identifiant' => ['Identifiants incorrects.'],
-            ]);
+            // 401 volontairement générique : on ne précise pas si le compte
+            // ou le mot de passe est en cause.
+            return response()->json([
+                'message' => 'Identifiants incorrects.',
+            ], 401);
         }
 
         if ($utilisateur->statut === 'suspendu') {

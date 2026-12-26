@@ -31,11 +31,12 @@ class ErreursHomogenesTest extends TestCase
     public function test_limitation_de_debit_sur_connexion(): void
     {
         // throttle:6,1 → la 7e tentative en moins d'une minute est refusée.
+        // Les identifiants incorrects répondent 401 (correctif S1-a).
         for ($i = 0; $i < 6; $i++) {
             $this->postJson('/api/connexion', [
                 'identifiant' => 'personne@test.tg',
                 'mot_de_passe' => 'mauvais',
-            ])->assertUnprocessable();
+            ])->assertUnauthorized();
         }
 
         $this->postJson('/api/connexion', [

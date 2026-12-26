@@ -124,7 +124,7 @@ class AuthentificationTest extends TestCase
         $this->postJson('/api/connexion', [
             'identifiant' => 'acheteur@test.tg',
             'mot_de_passe' => 'mauvais-mdp',
-        ])->assertUnprocessable()->assertJsonValidationErrors('identifiant');
+        ])->assertUnauthorized()->assertJson(['message' => 'Identifiants incorrects.']);
     }
 
     public function test_connexion_compte_suspendu_refuse(): void

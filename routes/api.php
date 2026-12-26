@@ -20,23 +20,23 @@ Route::middleware('throttle:6,1')->group(function () {
     Route::post('/connexion', [AuthController::class, 'connexion']);
 });
 
-// --- Routes authentifiées (jeton Sanctum) ---
-Route::middleware('auth:sanctum')->group(function () {
+// --- Routes authentifiées (jeton Sanctum + compte non suspendu) ---
+Route::middleware(['auth:sanctum', 'compte.actif'])->group(function () {
     Route::post('/deconnexion', [AuthController::class, 'deconnexion']);
     Route::get('/moi', [ProfilController::class, 'moi']);
     Route::put('/moi', [ProfilController::class, 'mettreAJour']);
 });
 
 // --- Routes de test par rôle ---
-Route::middleware(['auth:sanctum', 'role:producteur'])->group(function () {
+Route::middleware(['auth:sanctum', 'compte.actif', 'role:producteur'])->group(function () {
     Route::get('/producteur/ping', fn () => response()->json(['role' => 'producteur', 'statut' => 'ok']));
 });
 
-Route::middleware(['auth:sanctum', 'role:acheteur'])->group(function () {
+Route::middleware(['auth:sanctum', 'compte.actif', 'role:acheteur'])->group(function () {
     Route::get('/acheteur/ping', fn () => response()->json(['role' => 'acheteur', 'statut' => 'ok']));
 });
 
-Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+Route::middleware(['auth:sanctum', 'compte.actif', 'role:admin'])->group(function () {
     Route::get('/admin/ping', fn () => response()->json(['role' => 'admin', 'statut' => 'ok']));
 
     // Administration des comptes.

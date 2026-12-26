@@ -114,6 +114,57 @@ class AdminComptesTest extends TestCase
         ]);
     }
 
+    public function test_suspendre_revoque_tous_les_jetons_du_compte(): void
+    {
+        $admin = $this->admin();
+        $cible = $this->acheteur();
+        $cible->createToken('app1');
+        $cible->createToken('app2');
+        Sanctum::actingAs($admin);
+
+        $this->patchJson("/api/admin/utilisateurs/{$cible->id}/suspendre", [
+            'motif' => 'Comportement suspect',
+        ])->assertOk();
+
+        $this->assertSame(0, $cible->tokens()->count());
+    }
+
+    public function test_compte_suspendu_avec_jeton_revoque_repond_401(): void
+    {
+        $admin = $this->admin();
+        $cible = $this->acheteur();
+        $jetonCible = $cible->createToken('test')->plainTextToken;
+        $jetonAdmin = $admin->createToken('admin')->plainTextToken;
+
+        $this->withHeader('Authorization', 'Bearer '.$jetonAdmin)
+            ->patchJson("/api/admin/utilisateurs/{$cible->id}/suspendre", [
+                'motif' => 'Comportement suspect',
+            ])->assertOk();
+
+        // withHeader et le guard Sanctum persistent entre requêtes d'un même
+        // test : on réinitialise les deux avant la requête suivante.
+        $this->flushHeaders();
+        $this->app['auth']->forgetGuards();
+
+        $this->withHeader('Authorization', 'Bearer '.$jetonCible)
+            ->getJson('/api/moi')
+            ->assertUnauthorized();
+    }
+
+    public function test_compte_suspendu_avec_jeton_encore_valide_repond_403(): void
+    {
+        // Suspension directe en base SANS révocation : le jeton reste valide,
+        // le middleware compte.actif doit quand même bloquer (403).
+        $cible = $this->acheteur();
+        $jeton = $cible->createToken('test')->plainTextToken;
+        $cible->update(['statut' => 'suspendu']);
+
+        $this->withHeader('Authorization', 'Bearer '.$jeton)
+            ->getJson('/api/moi')
+            ->assertForbidden()
+            ->assertJson(['message' => 'Ce compte est suspendu. Contactez un administrateur pour plus d’informations.']);
+    }
+
     public function test_un_admin_ne_peut_pas_se_suspendre_lui_meme(): void
     {
         $admin = $this->admin();

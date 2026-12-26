@@ -54,6 +54,9 @@ class UtilisateurController extends Controller
 
         $cible->update(['statut' => 'suspendu']);
 
+        // Révocation immédiate de tous les jetons Sanctum de l'utilisateur.
+        $cible->tokens()->delete();
+
         $this->journaliser($request, 'suspendre_utilisateur', $cible->id, $request->validated('motif'));
 
         return response()->json([

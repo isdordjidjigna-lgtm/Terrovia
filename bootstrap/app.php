@@ -13,9 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Alias du middleware de vérification de rôle (S1).
+        // Alias des middlewares S1/S2.
         $middleware->alias([
             'role' => \App\Http\Middleware\VerifierRole::class,
+            'compte.actif' => \App\Http\Middleware\VerifierCompteActif::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
