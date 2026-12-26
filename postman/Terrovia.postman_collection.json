@@ -313,6 +313,35 @@
           }
         },
         {
+          "name": "Commande > stock insuffisant (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/commandes", "host": ["{{base_url}}"], "path": ["api", "commandes"] },
+            "body": { "mode": "raw", "raw": "{\n  \"annonce_id\": 1,\n  \"quantite\": 999999\n}" },
+            "description": "Attendu : 422 à la création si stock dépassé, ou 409 à l'acceptation si le stock a été pris entre-temps."
+          }
+        },
+        {
+          "name": "Coordonnées avant / après acceptation",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}"] },
+            "description": "Avant acceptation : telephone/email/adresse absents (EF-28). Après : présents."
+          }
+        },
+        {
+          "name": "Annulation sans motif (422)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/annuler", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "annuler"] },
+            "body": { "mode": "raw", "raw": "{}" },
+            "description": "Attendu : 422, motif obligatoire."
+          }
+        },
+        {
           "name": "Injection SQL dans q",
           "request": {
             "method": "GET",
@@ -329,6 +358,95 @@
             "url": { "raw": "{{base_url}}/api/annonces", "host": ["{{base_url}}"], "path": ["api", "annonces"] },
             "body": { "mode": "raw", "raw": "{\n  \"titre\": \"Test XSS\",\n  \"description\": \"<script>alert('xss')</script>\",\n  \"categorie_id\": 2,\n  \"quantite\": 10,\n  \"unite\": \"kg\",\n  \"prix\": 100,\n  \"localite\": \"Lomé\",\n  \"region\": \"Maritime\",\n  \"date_disponibilite\": \"2027-01-01\"\n}" },
             "description": "Le texte est stocké tel quel ; le front doit l'échapper à l'affichage."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Commandes",
+      "item": [
+        {
+          "name": "Créer une demande de commande",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/commandes", "host": ["{{base_url}}"], "path": ["api", "commandes"] },
+            "body": { "mode": "raw", "raw": "{\n  \"annonce_id\": 1,\n  \"quantite\": 20\n}" },
+            "description": "Acheteur. Contrôles : annonce active, quantité ≥ minimum, ≤ stock. Statut initial en_attente."
+          }
+        },
+        {
+          "name": "Mes commandes (acheteur)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/acheteur/commandes?statut=", "host": ["{{base_url}}"], "path": ["api", "acheteur", "commandes"], "query": [{ "key": "statut", "value": "" }] },
+            "description": "Ses commandes uniquement (RG06), filtre par statut."
+          }
+        },
+        {
+          "name": "Commandes reçues (producteur)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/producteur/commandes?statut=", "host": ["{{base_url}}"], "path": ["api", "producteur", "commandes"], "query": [{ "key": "statut", "value": "" }] },
+            "description": "Demandes sur SES annonces uniquement."
+          }
+        },
+        {
+          "name": "Détail commande",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}"] },
+            "description": "Acheteur, producteur concerné ou admin. Coordonnées de l'autre partie visibles seulement si acceptee/terminee (EF-28/RG12)."
+          }
+        },
+        {
+          "name": "Accepter la commande",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/accepter", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "accepter"] },
+            "description": "Transaction + verrou : stock déduit, prix figé, epuisee si stock = 0. 409 si stock insuffisant."
+          }
+        },
+        {
+          "name": "Refuser la commande",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/refuser", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "refuser"] },
+            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Stock insuffisant pour cette campagne\"\n}" },
+            "description": "Motif obligatoire (422 sinon)."
+          }
+        },
+        {
+          "name": "Annuler la commande",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/annuler", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "annuler"] },
+            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Plus besoin, commande passée par erreur\"\n}" },
+            "description": "Acheteur ou producteur concerné. Si acceptee : stock restitué dans la même transaction."
+          }
+        },
+        {
+          "name": "Confirmer la réception",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/confirmer-reception", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "confirmer-reception"] },
+            "description": "Acheteur uniquement, depuis statut acceptee → terminee."
+          }
+        },
+        {
+          "name": "Admin : liste des commandes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/commandes?statut=&region=&reference=", "host": ["{{base_url}}"], "path": ["api", "admin", "commandes"], "query": [{ "key": "statut", "value": "" }, { "key": "region", "value": "" }, { "key": "reference", "value": "" }] },
+            "description": "Lecture seule : tous statuts, filtres, pagination."
           }
         }
       ]

@@ -146,8 +146,25 @@ correspondante au rôle du compte connecté.
 
 Le seed contient **12 annonces** (3 régions, toutes catégories, une épuisée).
 
+### Commandes (S3)
+
+| Méthode | Route | Rôle | Description |
+|---|---|---|---|
+| POST | `/api/commandes` | acheteur | Demande de commande (`annonce_id`, `quantite`) → `en_attente` |
+| GET | `/api/acheteur/commandes` | acheteur | Ses commandes, filtre `?statut=` |
+| GET | `/api/producteur/commandes` | producteur | Commandes sur ses annonces |
+| GET | `/api/commandes/{id}` | parties + admin | Détail + historique ; coordonnées de l'autre partie seulement si `acceptee`/`terminee` (EF-28) |
+| PATCH | `/api/commandes/{id}/accepter` | producteur | Transaction + `lockForUpdate` : stock déduit, `prix_convenu` figé, `epuisee` si 0 ; 409 si stock insuffisant |
+| PATCH | `/api/commandes/{id}/refuser` | producteur | `motif` obligatoire |
+| PATCH | `/api/commandes/{id}/annuler` | acheteur ou producteur | `motif` obligatoire ; restitue le stock si `acceptee` |
+| PATCH | `/api/commandes/{id}/confirmer-reception` | acheteur | `acceptee` → `terminee` |
+| GET | `/api/admin/commandes` | admin | Lecture seule, filtres `statut`, `region`, `reference` |
+
+Transitions (RG08) : `en_attente → acceptee|refusee|annulee`, `acceptee → terminee|annulee`. Chaque changement écrit `historique_commande` et notifie l'autre partie.
+
 ## Étapes
 
 - **S0** : mise en place — schéma, modèles, seeders, `/api/ping`
 - **S1** : comptes, rôles et authentification Sanctum
-- **S2 (cette branche)** : annonces, catalogue public, modération
+- **S2** : annonces, catalogue public, modération
+- **S3 (cette branche)** : commandes et gestion du stock
