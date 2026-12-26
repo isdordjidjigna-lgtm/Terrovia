@@ -21,12 +21,14 @@ class Avis extends Model
         'destinataire_id',
         'note',
         'commentaire',
+        'masque',
     ];
 
     protected function casts(): array
     {
         return [
             'note' => 'integer',
+            'masque' => 'boolean',
             'created_at' => 'datetime',
         ];
     }

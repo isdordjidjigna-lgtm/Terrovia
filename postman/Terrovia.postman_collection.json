@@ -263,6 +263,66 @@
       ]
     },
     {
+      "name": "Supervision admin",
+      "item": [
+        {
+          "name": "Journal des actions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/journal?action=&admin_id=&date_debut=&date_fin=", "host": ["{{base_url}}"], "path": ["api", "admin", "journal"], "query": [{ "key": "action", "value": "" }, { "key": "admin_id", "value": "" }, { "key": "date_debut", "value": "" }, { "key": "date_fin", "value": "" }] },
+            "description": "Lecture seule. Filtres : action, admin_id, période."
+          }
+        },
+        {
+          "name": "Indicateurs globaux",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/indicateurs", "host": ["{{base_url}}"], "path": ["api", "admin", "indicateurs"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compte",
+      "item": [
+        {
+          "name": "Mes notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/notifications", "host": ["{{base_url}}"], "path": ["api", "notifications"] },
+            "description": "Non lues d'abord."
+          }
+        },
+        {
+          "name": "Marquer une notification lue",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/notifications/{{notification_id}}/lue", "host": ["{{base_url}}"], "path": ["api", "notifications", "{{notification_id}}", "lue"] }
+          }
+        },
+        {
+          "name": "Tout marquer lu",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/notifications/tout-lire", "host": ["{{base_url}}"], "path": ["api", "notifications", "tout-lire"] }
+          }
+        },
+        {
+          "name": "Statistiques producteur",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/producteur/statistiques", "host": ["{{base_url}}"], "path": ["api", "producteur", "statistiques"] }
+          }
+        }
+      ]
+    },
+    {
       "name": "Démo jury",
       "item": [
         {
@@ -339,6 +399,25 @@
             "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/annuler", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "annuler"] },
             "body": { "mode": "raw", "raw": "{}" },
             "description": "Attendu : 422, motif obligatoire."
+          }
+        },
+        {
+          "name": "Avis avant commande terminée (refus)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/avis", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "avis"] },
+            "body": { "mode": "raw", "raw": "{\n  \"note\": 5\n}" },
+            "description": "Sur une commande acceptee/en_attente : attendu 409."
+          }
+        },
+        {
+          "name": "403 acheteur sur /api/admin/*",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/indicateurs", "host": ["{{base_url}}"], "path": ["api", "admin", "indicateurs"] },
+            "description": "Attendu : 403 JSON."
           }
         },
         {
@@ -548,6 +627,98 @@
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
             "url": { "raw": "{{base_url}}/api/admin/besoins?statut=&categorie_id=&q=", "host": ["{{base_url}}"], "path": ["api", "admin", "besoins"], "query": [{ "key": "statut", "value": "" }, { "key": "categorie_id", "value": "" }, { "key": "q", "value": "" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Avis",
+      "item": [
+        {
+          "name": "Laisser un avis",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/avis", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "avis"] },
+            "body": { "mode": "raw", "raw": "{\n  \"note\": 5,\n  \"commentaire\": \"Très bon producteur, livraison rapide.\"\n}" },
+            "description": "Commande terminée uniquement, par l'acheteur ou le producteur vers l'autre partie. Un seul avis par auteur (409)."
+          }
+        },
+        {
+          "name": "Avis publics d'un producteur",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/producteurs/{{producteur_id}}/avis", "host": ["{{base_url}}"], "path": ["api", "producteurs", "{{producteur_id}}", "avis"] },
+            "description": "Public. Avis non masqués, note moyenne et nombre."
+          }
+        },
+        {
+          "name": "Admin : masquer un avis",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/avis/{{avis_id}}/masquer", "host": ["{{base_url}}"], "path": ["api", "admin", "avis", "{{avis_id}}", "masquer"] },
+            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Avis diffamatoire\"\n}" }
+          }
+        },
+        {
+          "name": "Admin : afficher un avis",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/avis/{{avis_id}}/afficher", "host": ["{{base_url}}"], "path": ["api", "admin", "avis", "{{avis_id}}", "afficher"] },
+            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Signalement infondé\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Signalements",
+      "item": [
+        {
+          "name": "Signaler une annonce",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/signalements", "host": ["{{base_url}}"], "path": ["api", "signalements"] },
+            "body": { "mode": "raw", "raw": "{\n  \"annonce_id\": 1,\n  \"motif\": \"Prix trompeur\",\n  \"description\": \"Le prix affiché ne correspond pas au marché.\"\n}" },
+            "description": "Exactement une cible : annonce_id OU compte_vise_id. Pas d'auto-signalement, pas de doublon ouvert."
+          }
+        },
+        {
+          "name": "Signaler un compte",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/signalements", "host": ["{{base_url}}"], "path": ["api", "signalements"] },
+            "body": { "mode": "raw", "raw": "{\n  \"compte_vise_id\": 1,\n  \"motif\": \"Comportement inapproprié\",\n  \"description\": \"\"\n}" }
+          }
+        },
+        {
+          "name": "Mes signalements",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/mes-signalements?statut=", "host": ["{{base_url}}"], "path": ["api", "mes-signalements"], "query": [{ "key": "statut", "value": "" }] }
+          }
+        },
+        {
+          "name": "Admin : liste des signalements",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/signalements?statut=", "host": ["{{base_url}}"], "path": ["api", "admin", "signalements"], "query": [{ "key": "statut", "value": "" }] }
+          }
+        },
+        {
+          "name": "Admin : traiter un signalement",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/signalements/{{signalement_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "signalements", "{{signalement_id}}"] },
+            "body": { "mode": "raw", "raw": "{\n  \"statut\": \"traite\",\n  \"decision_motif\": \"Annonce masquée après vérification\"\n}" },
+            "description": "statut : en_cours | traite | rejete. decision_motif obligatoire pour traite/rejete. Journalisé + notification à l'auteur."
           }
         }
       ]

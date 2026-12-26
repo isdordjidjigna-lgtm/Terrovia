@@ -197,8 +197,12 @@ class CommandeController extends Controller
             }
             $annonce->save();
 
-            // Le prix convenu est figé : il ne suivra plus les modifications de l'annonce.
-            $prix = (float) $annonce->prix_unitaire;
+            // Le prix convenu est figé : il ne suivra plus les modifications.
+            // S'il vient d'une proposition retenue (S4), c'est le prix PROPOSÉ
+            // qui fait foi, pas le prix actuel de l'annonce.
+            $prix = $commande->proposition_id
+                ? (float) $commande->proposition->prix_unitaire
+                : (float) $annonce->prix_unitaire;
             $commande->update([
                 'statut' => 'acceptee',
                 'prix_convenu' => $prix,

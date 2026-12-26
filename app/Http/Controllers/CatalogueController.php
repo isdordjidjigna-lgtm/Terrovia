@@ -81,6 +81,12 @@ class CatalogueController extends Controller
 
         $profil = $annonce->producteur->profilProducteur;
 
+        // Note moyenne publique du producteur (avis non masqués, EF-35).
+        $statsAvis = $annonce->producteur->avisRecus()
+            ->where('masque', false)
+            ->selectRaw('COUNT(*) as total, AVG(note) as moyenne')
+            ->first();
+
         return response()->json([
             'annonce' => [
                 'id' => $annonce->id,
@@ -103,6 +109,8 @@ class CatalogueController extends Controller
                     'ville' => $annonce->producteur->ville,
                     'region' => $annonce->producteur->region,
                     'profil' => $profil ? $profil->only(['localite', 'region', 'description', 'types_produits']) : null,
+                    'note_moyenne' => $statsAvis->moyenne ? round((float) $statsAvis->moyenne, 2) : null,
+                    'nombre_avis' => (int) $statsAvis->total,
                 ],
             ],
         ]);

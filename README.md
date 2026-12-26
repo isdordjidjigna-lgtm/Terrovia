@@ -180,10 +180,29 @@ Transitions (RG08) : `en_attente → acceptee|refusee|annulee`, `acceptee → te
 
 **Expiration** : `php artisan besoins:expirer` passe en `expire` les besoins dont `date_expiration` est dépassée (propositions en attente → `non_retenue`, notification à l'acheteur). Planifié chaque heure : `php artisan schedule:work` en local, `schedule:run` via cron en production. Un besoin échu est aussi traité comme expiré à la lecture.
 
+### Avis, signalements, confiance et indicateurs (S5)
+
+| Méthode | Route | Rôle | Description |
+|---|---|---|---|
+| POST | `/api/commandes/{id}/avis` | parties à la commande | `note` 1-5, `commentaire` facultatif ; commande `terminee` requise ; 1 avis/auteur (409) |
+| GET | `/api/producteurs/{id}/avis` | public | Avis non masqués, `note_moyenne`, `nombre_avis` |
+| PATCH | `/api/admin/avis/{id}/masquer` `/afficher` | admin | `motif` obligatoire, journalisé ; aucune modification de contenu (EF-35) |
+| POST | `/api/signalements` | tout utilisateur | `annonce_id` **ou** `compte_vise_id` (jamais les deux), `motif`, `description` ; pas d'auto-signalement, pas de doublon ouvert |
+| GET | `/api/mes-signalements` | utilisateur | Ses signalements, `?statut=` |
+| GET | `/api/admin/signalements` | admin | Tous les signalements, `?statut=` |
+| PATCH | `/api/admin/signalements/{id}` | admin | `statut` = `en_cours`/`traite`/`rejete` ; `decision_motif` obligatoire pour `traite`/`rejete` ; journalisé + notification à l'auteur |
+| GET | `/api/admin/journal` | admin | Journal d'actions : filtres `action`, `admin_id`, `date_debut`/`date_fin` ; lecture seule |
+| GET | `/api/admin/indicateurs` | admin | Comptes par rôle/statut, annonces actives, besoins ouverts, commandes par statut, signalements en attente, avis masqués |
+| GET | `/api/producteur/statistiques` | producteur | Annonces actives, commandes par statut, note moyenne, délai moyen de réponse (heures) |
+| GET | `/api/notifications` | utilisateur | Les siennes, non lues d'abord |
+| PATCH | `/api/notifications/{id}/lue` | destinataire | Marquer lue |
+| PATCH | `/api/notifications/tout-lire` | utilisateur | Tout marquer lu |
+
 ## Étapes
 
 - **S0** : mise en place — schéma, modèles, seeders, `/api/ping`
 - **S1** : comptes, rôles et authentification Sanctum
 - **S2** : annonces, catalogue public, modération
 - **S3** : commandes et gestion du stock
-- **S4 (cette branche)** : besoins d'achat et propositions
+- **S4** : besoins d'achat et propositions
+- **S5 (cette branche)** : avis, signalements, journal, notifications, indicateurs
