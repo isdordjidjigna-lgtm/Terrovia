@@ -79,7 +79,139 @@ Les tests tournent sur SQLite en mémoire (`phpunit.xml`).
 - `routes/api.php` : routes API (actuellement `/api/ping` uniquement —
   l'authentification et les routes métier arrivent à l'étape S1)
 
+## API — Étape S1 : comptes, rôles et authentification
+
+Authentification par **jetons Sanctum** (`Authorization: Bearer <jeton>`).
+
+| Méthode | Route | Accès | Description |
+|---|---|---|---|
+| POST | `/api/inscription` | public (6/min) | Crée un compte `producteur` ou `acheteur` (jamais `admin`) ; crée `profil_producteur` si producteur |
+| POST | `/api/connexion` | public (6/min) | Identifiant = téléphone **ou** e-mail + mot de passe ; renvoie le jeton ; 403 si compte suspendu |
+| POST | `/api/deconnexion` | connecté | Révoque le jeton courant |
+| GET | `/api/moi` | connecté | Profil de l'utilisateur connecté |
+| PUT | `/api/moi` | connecté | Mise à jour du profil (champs `profil.*` réservés aux producteurs ; rôle/statut non modifiables) |
+| GET | `/api/producteur/ping` | rôle `producteur` | Route de test |
+| GET | `/api/acheteur/ping` | rôle `acheteur` | Route de test |
+| GET | `/api/admin/ping` | rôle `admin` | Route de test |
+| GET | `/api/admin/utilisateurs` | rôle `admin` | Liste paginée (filtres `q`, `role`, `statut`) |
+| PATCH | `/api/admin/utilisateurs/{id}/suspendre` | rôle `admin` | Suspension — `motif` obligatoire, tracé dans `journal_action` |
+| PATCH | `/api/admin/utilisateurs/{id}/reactiver` | rôle `admin` | Réactivation — `motif` obligatoire, tracé dans `journal_action` |
+| GET | `/api/ping` | public | Vérification (S0) |
+
+### Erreurs JSON homogènes
+
+Toutes les erreurs `/api` répondent en JSON : `401` non authentifié,
+`403` interdit (dont rôle insuffisant et compte suspendu), `404`, `405`,
+`422` erreurs de validation par champ, `429` limitation de débit.
+Messages en français (`lang/fr`).
+
+### Collection Postman
+
+- `postman/Terrovia.postman_collection.json` : une requête par route.
+- `postman/local.postman_environment.json` : variables `base_url`,
+  `token_acheteur`, `token_producteur`, `token_admin`, `utilisateur_id`.
+
+La requête **Connexion** enregistre automatiquement le jeton dans la variable
+correspondante au rôle du compte connecté.
+
+## API — Étape S2 : annonces et catalogue
+
+### Producteur (`role:producteur`)
+
+| Méthode | Route | Description |
+|---|---|---|
+| POST | `/api/annonces` | Publier une annonce (`titre`, `description`, `categorie_id`, `quantite`, `unite`, `prix`, `localite`, `region`, `date_disponibilite`, `quantite_minimale` facultatif) |
+| GET | `/api/mes-annonces` | Ses annonces, tous statuts, paginé |
+| PUT | `/api/annonces/{id}` | Modifier — propriétaire seul (RG05) |
+| PATCH | `/api/annonces/{id}/quantite` | Ajuster le stock (jamais négatif ; 0 → `epuisee`) |
+| DELETE | `/api/annonces/{id}` | Retrait logique (`retiree`), jamais d'effacement physique |
+| POST | `/api/annonces/{id}/photo` | Image jpg/png ≤ 2 Mo, nom généré |
+
+### Public (sans jeton)
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/api/categories` | Liste des catégories |
+| GET | `/api/annonces` | Catalogue : annonces actives avec stock > 0 ; filtres `q`, `categorie_id`, `region`, `localite`, `prix_min`, `prix_max`, `quantite_min`, `disponible` ; tri `date_desc`/`prix_asc`/`prix_desc` (inconnu → 422) ; 12/page |
+| GET | `/api/annonces/{id}` | Détail + infos **publiques** du producteur (jamais téléphone/email/adresse, RG12) |
+
+### Administrateur — modération des annonces
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/api/admin/annonces` | Toutes les annonces, tous statuts, filtrables |
+| PATCH | `/api/admin/annonces/{id}/masquer` | `motif` obligatoire, journalisé |
+| PATCH | `/api/admin/annonces/{id}/afficher` | Réaffiche une annonce masquée, journalisé |
+| DELETE | `/api/admin/annonces/{id}` | Retrait logique, `motif` obligatoire, journalisé |
+
+Le seed contient **12 annonces** (3 régions, toutes catégories, une épuisée).
+
+### Commandes (S3)
+
+| Méthode | Route | Rôle | Description |
+|---|---|---|---|
+| POST | `/api/commandes` | acheteur | Demande de commande (`annonce_id`, `quantite`) → `en_attente` |
+| GET | `/api/acheteur/commandes` | acheteur | Ses commandes, filtre `?statut=` |
+| GET | `/api/producteur/commandes` | producteur | Commandes sur ses annonces |
+| GET | `/api/commandes/{id}` | parties + admin | Détail + historique ; coordonnées de l'autre partie seulement si `acceptee`/`terminee` (EF-28) |
+| PATCH | `/api/commandes/{id}/accepter` | producteur | Transaction + `lockForUpdate` : stock déduit, `prix_convenu` figé, `epuisee` si 0 ; 409 si stock insuffisant |
+| PATCH | `/api/commandes/{id}/refuser` | producteur | `motif` obligatoire |
+| PATCH | `/api/commandes/{id}/annuler` | acheteur ou producteur | `motif` obligatoire ; restitue le stock si `acceptee` |
+| PATCH | `/api/commandes/{id}/confirmer-reception` | acheteur | `acceptee` → `terminee` |
+| GET | `/api/admin/commandes` | admin | Lecture seule, filtres `statut`, `region`, `reference` |
+
+Transitions (RG08) : `en_attente → acceptee|refusee|annulee`, `acceptee → terminee|annulee`. Chaque changement écrit `historique_commande` et notifie l'autre partie.
+
+### Besoins d'achat et propositions (S4)
+
+| Méthode | Route | Rôle | Description |
+|---|---|---|---|
+| POST | `/api/besoins` | acheteur | Publier un besoin (`produit`, `categorie_id`, `quantite`, `unite`, `lieu_livraison`, `date_expiration` future, `budget_indicatif` facultatif) |
+| GET | `/api/acheteur/besoins` | acheteur | Ses besoins, `?statut=`, avec `propositions_count` |
+| PATCH | `/api/besoins/{id}/annuler` | acheteur | `motif` obligatoire, besoin encore ouvert |
+| GET | `/api/besoins/{id}/propositions` | acheteur | Propositions reçues sur son besoin |
+| PATCH | `/api/propositions/{id}/retenir` | acheteur | Transaction : proposition retenue, autres refusées, besoin `pourvu`, **commande `en_attente` créée** |
+| GET | `/api/besoins` | producteur | Besoins ouverts non expirés ; filtres `q`, `categorie_id`, `region`, `quantite_min` ; tri par date limite |
+| GET | `/api/besoins/{id}` | producteur | Détail (404 si clos/expiré) |
+| POST | `/api/besoins/{id}/propositions` | producteur | `annonce_id` (la sienne, active), `quantite` ≤ stock, `prix_unitaire`, `message` ; 1 proposition/besoin (409) |
+| GET | `/api/producteur/propositions` | producteur | Ses propositions et statuts |
+| PATCH | `/api/propositions/{id}/retirer` | producteur | Retire une proposition `en_attente` |
+| GET | `/api/admin/besoins` | admin | Lecture seule, filtres |
+
+**Expiration** : `php artisan besoins:expirer` passe en `expire` les besoins dont `date_expiration` est dépassée (propositions en attente → `non_retenue`, notification à l'acheteur). Planifié chaque heure : `php artisan schedule:work` en local, `schedule:run` via cron en production. Un besoin échu est aussi traité comme expiré à la lecture.
+
+### Avis, signalements, confiance et indicateurs (S5)
+
+| Méthode | Route | Rôle | Description |
+|---|---|---|---|
+| POST | `/api/commandes/{id}/avis` | parties à la commande | `note` 1-5, `commentaire` facultatif ; commande `terminee` requise ; 1 avis/auteur (409) |
+| GET | `/api/producteurs/{id}/avis` | public | Avis non masqués, `note_moyenne`, `nombre_avis` |
+| PATCH | `/api/admin/avis/{id}/masquer` `/afficher` | admin | `motif` obligatoire, journalisé ; aucune modification de contenu (EF-35) |
+| POST | `/api/signalements` | tout utilisateur | `annonce_id` **ou** `compte_vise_id` (jamais les deux), `motif`, `description` ; pas d'auto-signalement, pas de doublon ouvert |
+| GET | `/api/mes-signalements` | utilisateur | Ses signalements, `?statut=` |
+| GET | `/api/admin/signalements` | admin | Tous les signalements, `?statut=` |
+| PATCH | `/api/admin/signalements/{id}` | admin | `statut` = `en_cours`/`traite`/`rejete` ; `decision_motif` obligatoire pour `traite`/`rejete` ; journalisé + notification à l'auteur |
+| GET | `/api/admin/journal` | admin | Journal d'actions : filtres `action`, `admin_id`, `date_debut`/`date_fin` ; lecture seule |
+| GET | `/api/admin/indicateurs` | admin | Comptes par rôle/statut, annonces actives, besoins ouverts, commandes par statut, signalements en attente, avis masqués |
+| GET | `/api/producteur/statistiques` | producteur | Annonces actives, commandes par statut, note moyenne, délai moyen de réponse (heures) |
+| GET | `/api/notifications` | utilisateur | Les siennes, non lues d'abord |
+| PATCH | `/api/notifications/{id}/lue` | destinataire | Marquer lue |
+| PATCH | `/api/notifications/tout-lire` | utilisateur | Tout marquer lu |
+
 ## Étapes
 
-- **S0 (cette branche)** : mise en place — schéma, modèles, seeders, `/api/ping`
-- **S1** : authentification Sanctum et routes métier
+- **S0** : mise en place — schéma, modèles, seeders, `/api/ping`
+- **S1** : comptes, rôles et authentification Sanctum
+- **S2** : annonces, catalogue public, modération
+- **S3** : commandes et gestion du stock
+- **S4** : besoins d'achat et propositions
+- **S5 (cette branche)** : avis, signalements, journal, notifications, indicateurs
+
+
+## S�curit� et d�monstration (S6)
+
+- Durcissement : voir `docs/SECURITE.md` et `docs/API.md`.
+- Jeu de donn�es jury : `php artisan db:seed --class=DemoSeeder` (comptes `@demo.tg`, mot de passe `Demo2026!`).
+- Rejouer la collection : `npx newman run postman/Terrovia.postman_collection.json -e postman/local.postman_environment.json` (ou import dans Postman).
+- Rate limiting : 6/min sur connexion/inscription, 60/min global par utilisateur/IP.
+- CORS : d�finir `FRONTEND_URL` dans `.env`.

@@ -13,7 +13,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Alias des middlewares S1/S2.
+        $middleware->alias([
+            'role' => \App\Http\Middleware\VerifierRole::class,
+            'compte.actif' => \App\Http\Middleware\VerifierCompteActif::class,
+        ]);
+
+        // Limitation de débit globale /api (60/min par utilisateur ou IP).
+        $middleware->api(prepend: ['throttle:api']);
+
+        // Toutes les routes /api/* répondent en JSON, même sans en-tête Accept.
+        $middleware->api(append: [\App\Http\Middleware\ForcerJsonApi::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
