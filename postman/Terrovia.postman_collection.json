@@ -1,776 +1,2546 @@
 {
-  "info": {
-    "name": "Terrovia API",
-    "description": "Collection Postman de l'API Terrovia — étape S1 (comptes, rôles, authentification Sanctum).",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "variable": [
-    { "key": "base_url", "value": "http://localhost:8000" }
-  ],
-  "item": [
-    {
-      "name": "Authentification",
-      "item": [
-        {
-          "name": "Inscription",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "{{base_url}}/api/inscription", "host": ["{{base_url}}"], "path": ["api", "inscription"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nom\": \"Koffi Exemple\",\n  \"telephone\": \"+22890000000\",\n  \"email\": \"koffi@exemple.tg\",\n  \"mot_de_passe\": \"MotDePasse2026\",\n  \"mot_de_passe_confirmation\": \"MotDePasse2026\",\n  \"role\": \"acheteur\",\n  \"type_acheteur\": \"particulier\",\n  \"ville\": \"Lomé\",\n  \"region\": \"Maritime\",\n  \"adresse\": \"Quartier Example, Lomé\"\n}"
-            },
-            "description": "Crée un compte acheteur ou producteur. role=admin refusé. Téléphone OU email obligatoire."
-          }
-        },
-        {
-          "name": "Connexion",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const json = pm.response.json();",
-                  "if (json.token) {",
-                  "    pm.environment.set('token', json.token);",
-                  "    const role = json.utilisateur && json.utilisateur.role;",
-                  "    if (role === 'admin') pm.environment.set('token_admin', json.token);",
-                  "    else if (role === 'producteur') pm.environment.set('token_producteur', json.token);",
-                  "    else if (role === 'acheteur') pm.environment.set('token_acheteur', json.token);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "{{base_url}}/api/connexion", "host": ["{{base_url}}"], "path": ["api", "connexion"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"identifiant\": \"acheteur1@terrovia.tg\",\n  \"mot_de_passe\": \"Acheteur2026!\"\n}"
-            },
-            "description": "Connexion par téléphone ou email. Le script enregistre le jeton dans token, token_acheteur, token_producteur ou token_admin selon le rôle."
-          }
-        },
-        {
-          "name": "Déconnexion",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{base_url}}/api/deconnexion", "host": ["{{base_url}}"], "path": ["api", "deconnexion"] },
-            "description": "Révoque le jeton courant."
-          }
-        },
-        {
-          "name": "Mon profil (lecture)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{base_url}}/api/moi", "host": ["{{base_url}}"], "path": ["api", "moi"] }
-          }
-        },
-        {
-          "name": "Mon profil (mise à jour)",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{base_url}}/api/moi", "host": ["{{base_url}}"], "path": ["api", "moi"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nom\": \"Koffi Exemple\",\n  \"ville\": \"Kara\",\n  \"region\": \"Kara\",\n  \"adresse\": \"Nouvelle adresse\",\n  \"profil\": {\n    \"localite\": \"Kara\",\n    \"region\": \"Kara\",\n    \"description\": \"Producteur maraîcher\",\n    \"types_produits\": \"Légumes\"\n  }\n}"
-            },
-            "description": "Met à jour le profil. 'profil' n'est appliqué que pour un producteur. Rôle et statut non modifiables."
-          }
-        }
-      ]
+    "info": {
+        "name": "Terrovia API",
+        "description": "Collection Postman de l'API Terrovia — étape S1 (comptes, rôles, authentification Sanctum).",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
-    {
-      "name": "Rôles (routes de test)",
-      "item": [
+    "variable": [
         {
-          "name": "Ping producteur",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/producteur/ping", "host": ["{{base_url}}"], "path": ["api", "producteur", "ping"] }
-          }
-        },
-        {
-          "name": "Ping acheteur",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/acheteur/ping", "host": ["{{base_url}}"], "path": ["api", "acheteur", "ping"] }
-          }
-        },
-        {
-          "name": "Ping admin",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/ping", "host": ["{{base_url}}"], "path": ["api", "admin", "ping"] }
-          }
+            "key": "base_url",
+            "value": "http://localhost:8000"
         }
-      ]
-    },
-    {
-      "name": "Annonces",
-      "item": [
+    ],
+    "item": [
         {
-          "name": "Publier une annonce",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/annonces", "host": ["{{base_url}}"], "path": ["api", "annonces"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titre\": \"Igname frais de Kpalimé\",\n  \"description\": \"Igname de qualité supérieure, récolté cette semaine.\",\n  \"categorie_id\": 4,\n  \"quantite\": 500,\n  \"unite\": \"kg\",\n  \"prix\": 450,\n  \"quantite_minimale\": 50,\n  \"localite\": \"Kpalimé\",\n  \"region\": \"Plateaux\",\n  \"date_disponibilite\": \"2027-01-05\"\n}"
-            },
-            "description": "Rôle producteur. quantité > 0, prix > 0, unité dans la liste, catégorie existante."
-          }
+            "name": "Authentification",
+            "item": [
+                {
+                    "name": "Inscription",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/inscription",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "inscription"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nom\": \"Koffi Exemple\",\n  \"telephone\": \"+22890000000\",\n  \"email\": \"koffi@exemple.tg\",\n  \"mot_de_passe\": \"MotDePasse2026\",\n  \"mot_de_passe_confirmation\": \"MotDePasse2026\",\n  \"role\": \"acheteur\",\n  \"type_acheteur\": \"particulier\",\n  \"ville\": \"Lomé\",\n  \"region\": \"Maritime\",\n  \"adresse\": \"Quartier Example, Lomé\"\n}"
+                        },
+                        "description": "Crée un compte acheteur ou producteur. role=admin refusé. Téléphone OU email obligatoire."
+                    }
+                },
+                {
+                    "name": "Connexion",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "if (json.token) {",
+                                    "    pm.environment.set('token', json.token);",
+                                    "    const role = json.utilisateur && json.utilisateur.role;",
+                                    "    if (role === 'admin') pm.environment.set('token_admin', json.token);",
+                                    "    else if (role === 'producteur') pm.environment.set('token_producteur', json.token);",
+                                    "    else if (role === 'acheteur') pm.environment.set('token_acheteur', json.token);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/connexion",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "connexion"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"identifiant\": \"acheteur1@terrovia.tg\",\n  \"mot_de_passe\": \"Acheteur2026!\"\n}"
+                        },
+                        "description": "Connexion par téléphone ou email. Le script enregistre le jeton dans token, token_acheteur, token_producteur ou token_admin selon le rôle."
+                    }
+                },
+                {
+                    "name": "Déconnexion",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/deconnexion",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "deconnexion"
+                            ]
+                        },
+                        "description": "Révoque le jeton courant."
+                    }
+                },
+                {
+                    "name": "Mon profil (lecture)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/moi",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "moi"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Mon profil (mise à jour)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/moi",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "moi"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nom\": \"Koffi Exemple\",\n  \"ville\": \"Kara\",\n  \"region\": \"Kara\",\n  \"adresse\": \"Nouvelle adresse\",\n  \"profil\": {\n    \"localite\": \"Kara\",\n    \"region\": \"Kara\",\n    \"description\": \"Producteur maraîcher\",\n    \"types_produits\": \"Légumes\"\n  }\n}"
+                        },
+                        "description": "Met à jour le profil. 'profil' n'est appliqué que pour un producteur. Rôle et statut non modifiables."
+                    }
+                }
+            ]
         },
         {
-          "name": "Mes annonces",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/mes-annonces", "host": ["{{base_url}}"], "path": ["api", "mes-annonces"] }
-          }
+            "name": "Rôles (routes de test)",
+            "item": [
+                {
+                    "name": "Ping producteur",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/producteur/ping",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "producteur",
+                                "ping"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Ping acheteur",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/acheteur/ping",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "acheteur",
+                                "ping"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Ping admin",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/ping",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "ping"
+                            ]
+                        }
+                    }
+                }
+            ]
         },
         {
-          "name": "Modifier une annonce",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id}}", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id}}"] },
-            "body": { "mode": "raw", "raw": "{\n  \"titre\": \"Tomate fraîche - nouveau prix\",\n  \"prix\": 550\n}" },
-            "description": "Propriétaire seul (403 sinon, RG05)."
-          }
+            "name": "Annonces",
+            "item": [
+                {
+                    "name": "Publier une annonce",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/annonces",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "annonces"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"titre\": \"Igname frais de Kpalimé\",\n  \"description\": \"Igname de qualité supérieure, récolté cette semaine.\",\n  \"categorie_id\": 4,\n  \"quantite\": 500,\n  \"unite\": \"kg\",\n  \"prix\": 450,\n  \"quantite_minimale\": 50,\n  \"localite\": \"Kpalimé\",\n  \"region\": \"Plateaux\",\n  \"date_disponibilite\": \"2027-01-05\"\n}"
+                        },
+                        "description": "Rôle producteur. quantité > 0, prix > 0, unité dans la liste, catégorie existante."
+                    }
+                },
+                {
+                    "name": "Mes annonces",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/mes-annonces",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "mes-annonces"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Modifier une annonce",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/annonces/{{annonce_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "annonces",
+                                "{{annonce_id}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"titre\": \"Tomate fraîche - nouveau prix\",\n  \"prix\": 550\n}"
+                        },
+                        "description": "Propriétaire seul (403 sinon, RG05)."
+                    }
+                },
+                {
+                    "name": "Ajuster la quantité",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/annonces/{{annonce_id}}/quantite",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "annonces",
+                                "{{annonce_id}}",
+                                "quantite"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"quantite\": 120\n}"
+                        },
+                        "description": "RG03 : jamais négatif ; à 0 l'annonce passe « epuisee »."
+                    }
+                },
+                {
+                    "name": "Retirer une annonce",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/annonces/{{annonce_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "annonces",
+                                "{{annonce_id}}"
+                            ]
+                        },
+                        "description": "Retrait logique : statut « retiree », la ligne est conservée."
+                    }
+                },
+                {
+                    "name": "Ajouter une photo",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/annonces/{{annonce_id}}/photo",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "annonces",
+                                "{{annonce_id}}",
+                                "photo"
+                            ]
+                        },
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "photo",
+                                    "type": "file",
+                                    "src": []
+                                }
+                            ]
+                        },
+                        "description": "Image jpg/png, 2 Mo max, nom de fichier généré. Propriétaire seul."
+                    }
+                },
+                {
+                    "name": "Catalogue public",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/annonces?q=&categorie_id=&region=&localite=&prix_min=&prix_max=&quantite_min=&disponible=&tri=date_desc",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "annonces"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "categorie_id",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "region",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "localite",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "prix_min",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "prix_max",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "quantite_min",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "disponible",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "tri",
+                                    "value": "date_desc",
+                                    "description": "date_desc | prix_asc | prix_desc"
+                                }
+                            ]
+                        },
+                        "description": "Sans jeton. 12/page, annonces actives avec stock > 0."
+                    }
+                },
+                {
+                    "name": "Détail annonce",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/annonces/{{annonce_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "annonces",
+                                "{{annonce_id}}"
+                            ]
+                        },
+                        "description": "Détail + infos publiques du producteur (jamais téléphone/email/adresse)."
+                    }
+                },
+                {
+                    "name": "Catégories",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/categories",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "categories"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Modération : masquer",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/annonces/{{annonce_id}}/masquer",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "annonces",
+                                "{{annonce_id}}",
+                                "masquer"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"motif\": \"Prix trompeur signalé\"\n}"
+                        },
+                        "description": "Motif obligatoire (422 sinon), journalisé dans journal_action."
+                    }
+                },
+                {
+                    "name": "Modération : afficher",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/annonces/{{annonce_id}}/afficher",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "annonces",
+                                "{{annonce_id}}",
+                                "afficher"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"motif\": \"Signalement infondé\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Modération : retirer",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/annonces/{{annonce_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "annonces",
+                                "{{annonce_id}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"motif\": \"Contenu illicite\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Modération : liste admin",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/annonces?statut=&region=&categorie_id=&q=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "annonces"
+                            ],
+                            "query": [
+                                {
+                                    "key": "statut",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "region",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "categorie_id",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "q",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
         },
         {
-          "name": "Ajuster la quantité",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id}}/quantite", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id}}", "quantite"] },
-            "body": { "mode": "raw", "raw": "{\n  \"quantite\": 120\n}" },
-            "description": "RG03 : jamais négatif ; à 0 l'annonce passe « epuisee »."
-          }
+            "name": "Supervision admin",
+            "item": [
+                {
+                    "name": "Journal des actions",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/journal?action=&admin_id=&date_debut=&date_fin=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "journal"
+                            ],
+                            "query": [
+                                {
+                                    "key": "action",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "admin_id",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "date_debut",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "date_fin",
+                                    "value": ""
+                                }
+                            ]
+                        },
+                        "description": "Lecture seule. Filtres : action, admin_id, période."
+                    }
+                },
+                {
+                    "name": "Indicateurs globaux",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/indicateurs",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "indicateurs"
+                            ]
+                        }
+                    }
+                }
+            ]
         },
         {
-          "name": "Retirer une annonce",
-          "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id}}", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id}}"] },
-            "description": "Retrait logique : statut « retiree », la ligne est conservée."
-          }
+            "name": "Compte",
+            "item": [
+                {
+                    "name": "Mes notifications",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/notifications",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "notifications"
+                            ]
+                        },
+                        "description": "Non lues d'abord."
+                    }
+                },
+                {
+                    "name": "Marquer une notification lue",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/notifications/{{notification_id}}/lue",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "notifications",
+                                "{{notification_id}}",
+                                "lue"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Tout marquer lu",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/notifications/tout-lire",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "notifications",
+                                "tout-lire"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Statistiques producteur",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/producteur/statistiques",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "producteur",
+                                "statistiques"
+                            ]
+                        }
+                    }
+                }
+            ]
         },
         {
-          "name": "Ajouter une photo",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id}}/photo", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id}}", "photo"] },
-            "body": { "mode": "formdata", "formdata": [{ "key": "photo", "type": "file", "src": [] }] },
-            "description": "Image jpg/png, 2 Mo max, nom de fichier généré. Propriétaire seul."
-          }
+            "name": "Démo jury",
+            "item": [
+                {
+                    "name": "01 - verbe incorrect (405)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/ping",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ping"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('405 renvoye', () => pm.expect(pm.response.code).to.eql(405));",
+                                    "pm.test('reponse JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "02 - sans jeton (401)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/moi",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "moi"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('401 renvoye', () => pm.expect(pm.response.code).to.eql(401));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "03 - mauvais role (403)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/indicateurs",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "indicateurs"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('403 renvoye', () => pm.expect(pm.response.code).to.eql(403));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "04 - annonce d'un autre producteur (403)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/annonces/{{annonce_id_autrui}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "annonces",
+                                "{{annonce_id_autrui}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"titre\": \"Tentative\"\n}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('403 renvoye', () => pm.expect(pm.response.code).to.eql(403));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "05 - donnees invalides (422)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/annonces",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "annonces"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"titre\": \"X\",\n  \"quantite\": -5,\n  \"prix\": 0,\n  \"unite\": \"palette\",\n  \"categorie_id\": 999\n}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('422 renvoye', () => pm.expect(pm.response.code).to.eql(422));",
+                                    "pm.test('details par champ', () => pm.expect(pm.response.json().errors).to.exist);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "06 - injection SQL dans q",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/annonces?q=%27%20OR%201%3D1%20--",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "annonces"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "' OR 1=1 --"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('200 sans effet', () => pm.expect(pm.response.code).to.eql(200));",
+                                    "pm.test('aucune fuite SQL', () => pm.expect(pm.response.text()).to.not.include('SQLSTATE'));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "07 - XSS dans une description",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/annonces",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "annonces"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"titre\": \"Test XSS jury\",\n  \"description\": \"<script>alert('xss')</script>\",\n  \"categorie_id\": 2,\n  \"quantite\": 10,\n  \"unite\": \"kg\",\n  \"prix\": 100,\n  \"localite\": \"Lome\",\n  \"region\": \"Maritime\",\n  \"date_disponibilite\": \"2027-01-01\"\n}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('stocke tel quel', () => pm.expect(pm.response.code).to.eql(201));",
+                                    "pm.test('pas execute', () => pm.expect(pm.response.text()).to.include('<script>'));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "08 - trop de tentatives de connexion (429)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/connexion",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "connexion"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"identifiant\": \"acheteur1@terrovia.tg\",\n  \"mot_de_passe\": \"mauvais\"\n}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "// Executer ce scenario 7 fois : les reponses doivent etre 401 puis 429.",
+                                    "pm.test('401 ou 429', () => pm.expect([401, 429]).to.include(pm.response.code));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "09 - commande superieure au stock (409/422)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/commandes",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "commandes"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"annonce_id\": {{annonce_id}},\n  \"quantite\": 999999\n}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('refusee', () => pm.expect([409, 422]).to.include(pm.response.code));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "10 - coordonnees avant/apres acceptation",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/commandes/{{commande_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "commandes",
+                                "{{commande_id}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('detail visible', () => pm.expect(pm.response.code).to.eql(200));",
+                                    "pm.test('champ coordonnees_visibles present', () => pm.expect(pm.response.json().commande.coordonnees_visibles).to.be.a('boolean'));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "11 - mot de passe hache (controle SQL)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/utilisateurs",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "utilisateurs"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('aucun mot de passe en clair', () => pm.expect(pm.response.text()).to.not.include('mot_de_passe'));",
+                                    "pm.test('aucun hash $2y', () => pm.expect(pm.response.text()).to.not.include('$2y$'));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "12 - compte suspendu perd son acces",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_suspendu}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/moi",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "moi"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "// Apres suspension du compte via PATCH /admin/utilisateurs/{id}/suspendre avec token_suspendu.",
+                                    "pm.test('403 suspendu', () => pm.expect(pm.response.code).to.eql(403));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
         },
         {
-          "name": "Catalogue public",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": {
-              "raw": "{{base_url}}/api/annonces?q=&categorie_id=&region=&localite=&prix_min=&prix_max=&quantite_min=&disponible=&tri=date_desc",
-              "host": ["{{base_url}}"],
-              "path": ["api", "annonces"],
-              "query": [
-                { "key": "q", "value": "" }, { "key": "categorie_id", "value": "" },
-                { "key": "region", "value": "" }, { "key": "localite", "value": "" },
-                { "key": "prix_min", "value": "" }, { "key": "prix_max", "value": "" },
-                { "key": "quantite_min", "value": "" }, { "key": "disponible", "value": "" },
-                { "key": "tri", "value": "date_desc", "description": "date_desc | prix_asc | prix_desc" }
-              ]
-            },
-            "description": "Sans jeton. 12/page, annonces actives avec stock > 0."
-          }
+            "name": "Commandes",
+            "item": [
+                {
+                    "name": "Créer une demande de commande",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/commandes",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "commandes"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"annonce_id\": 1,\n  \"quantite\": 20\n}"
+                        },
+                        "description": "Acheteur. Contrôles : annonce active, quantité ≥ minimum, ≤ stock. Statut initial en_attente."
+                    }
+                },
+                {
+                    "name": "Mes commandes (acheteur)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/acheteur/commandes?statut=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "acheteur",
+                                "commandes"
+                            ],
+                            "query": [
+                                {
+                                    "key": "statut",
+                                    "value": ""
+                                }
+                            ]
+                        },
+                        "description": "Ses commandes uniquement (RG06), filtre par statut."
+                    }
+                },
+                {
+                    "name": "Commandes reçues (producteur)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/producteur/commandes?statut=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "producteur",
+                                "commandes"
+                            ],
+                            "query": [
+                                {
+                                    "key": "statut",
+                                    "value": ""
+                                }
+                            ]
+                        },
+                        "description": "Demandes sur SES annonces uniquement."
+                    }
+                },
+                {
+                    "name": "Détail commande",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/commandes/{{commande_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "commandes",
+                                "{{commande_id}}"
+                            ]
+                        },
+                        "description": "Acheteur, producteur concerné ou admin. Coordonnées de l'autre partie visibles seulement si acceptee/terminee (EF-28/RG12)."
+                    }
+                },
+                {
+                    "name": "Accepter la commande",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/commandes/{{commande_id}}/accepter",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "commandes",
+                                "{{commande_id}}",
+                                "accepter"
+                            ]
+                        },
+                        "description": "Transaction + verrou : stock déduit, prix figé, epuisee si stock = 0. 409 si stock insuffisant."
+                    }
+                },
+                {
+                    "name": "Refuser la commande",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/commandes/{{commande_id}}/refuser",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "commandes",
+                                "{{commande_id}}",
+                                "refuser"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"motif\": \"Stock insuffisant pour cette campagne\"\n}"
+                        },
+                        "description": "Motif obligatoire (422 sinon)."
+                    }
+                },
+                {
+                    "name": "Annuler la commande",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/commandes/{{commande_id}}/annuler",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "commandes",
+                                "{{commande_id}}",
+                                "annuler"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"motif\": \"Plus besoin, commande passée par erreur\"\n}"
+                        },
+                        "description": "Acheteur ou producteur concerné. Si acceptee : stock restitué dans la même transaction."
+                    }
+                },
+                {
+                    "name": "Confirmer la réception",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/commandes/{{commande_id}}/confirmer-reception",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "commandes",
+                                "{{commande_id}}",
+                                "confirmer-reception"
+                            ]
+                        },
+                        "description": "Acheteur uniquement, depuis statut acceptee → terminee."
+                    }
+                },
+                {
+                    "name": "Admin : liste des commandes",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/commandes?statut=&region=&reference=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "commandes"
+                            ],
+                            "query": [
+                                {
+                                    "key": "statut",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "region",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "reference",
+                                    "value": ""
+                                }
+                            ]
+                        },
+                        "description": "Lecture seule : tous statuts, filtres, pagination."
+                    }
+                }
+            ]
         },
         {
-          "name": "Détail annonce",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id}}", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id}}"] },
-            "description": "Détail + infos publiques du producteur (jamais téléphone/email/adresse)."
-          }
+            "name": "Besoins et propositions",
+            "item": [
+                {
+                    "name": "Publier un besoin (acheteur)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/besoins",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "besoins"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"produit\": \"Maïs grain\",\n  \"categorie_id\": 3,\n  \"quantite\": 500,\n  \"unite\": \"kg\",\n  \"lieu_livraison\": \"Dapaong, Savanes\",\n  \"date_souhaitee\": \"2027-01-10\",\n  \"date_expiration\": \"2027-01-15\",\n  \"budget_indicatif\": 150000\n}"
+                        },
+                        "description": "date_expiration obligatoire et dans le futur."
+                    }
+                },
+                {
+                    "name": "Mes besoins (acheteur)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/acheteur/besoins?statut=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "acheteur",
+                                "besoins"
+                            ],
+                            "query": [
+                                {
+                                    "key": "statut",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Annuler un besoin",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/besoins/{{besoin_id}}/annuler",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "besoins",
+                                "{{besoin_id}}",
+                                "annuler"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"motif\": \"Plus nécessaire\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Propositions reçues (acheteur)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/besoins/{{besoin_id}}/propositions",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "besoins",
+                                "{{besoin_id}}",
+                                "propositions"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Retenir une proposition",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/propositions/{{proposition_id}}/retenir",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "propositions",
+                                "{{proposition_id}}",
+                                "retenir"
+                            ]
+                        },
+                        "description": "Transaction : proposition retenue, autres refusées, besoin pourvu, commande en_attente créée."
+                    }
+                },
+                {
+                    "name": "Catalogue des besoins (producteur)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/besoins?q=&categorie_id=&region=&quantite_min=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "besoins"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "categorie_id",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "region",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "quantite_min",
+                                    "value": ""
+                                }
+                            ]
+                        },
+                        "description": "Besoins ouverts non expirés, tri par date limite. Sans coordonnées privées."
+                    }
+                },
+                {
+                    "name": "Détail d'un besoin",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/besoins/{{besoin_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "besoins",
+                                "{{besoin_id}}"
+                            ]
+                        },
+                        "description": "404 si expiré/annulé/pourvu."
+                    }
+                },
+                {
+                    "name": "Proposer sur un besoin",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/besoins/{{besoin_id}}/propositions",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "besoins",
+                                "{{besoin_id}}",
+                                "propositions"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"annonce_id\": 1,\n  \"quantite\": 100,\n  \"prix_unitaire\": 380,\n  \"message\": \"Disponible sous 3 jours\"\n}"
+                        },
+                        "description": "Une proposition par producteur et par besoin (409 sinon)."
+                    }
+                },
+                {
+                    "name": "Mes propositions (producteur)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/producteur/propositions?statut=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "producteur",
+                                "propositions"
+                            ],
+                            "query": [
+                                {
+                                    "key": "statut",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Retirer une proposition",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_producteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/propositions/{{proposition_id}}/retirer",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "propositions",
+                                "{{proposition_id}}",
+                                "retirer"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Admin : liste des besoins",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/besoins?statut=&categorie_id=&q=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "besoins"
+                            ],
+                            "query": [
+                                {
+                                    "key": "statut",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "categorie_id",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "q",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
         },
         {
-          "name": "Catégories",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "{{base_url}}/api/categories", "host": ["{{base_url}}"], "path": ["api", "categories"] }
-          }
+            "name": "Avis",
+            "item": [
+                {
+                    "name": "Laisser un avis",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/commandes/{{commande_id}}/avis",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "commandes",
+                                "{{commande_id}}",
+                                "avis"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"note\": 5,\n  \"commentaire\": \"Très bon producteur, livraison rapide.\"\n}"
+                        },
+                        "description": "Commande terminée uniquement, par l'acheteur ou le producteur vers l'autre partie. Un seul avis par auteur (409)."
+                    }
+                },
+                {
+                    "name": "Avis publics d'un producteur",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/producteurs/{{producteur_id}}/avis",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "producteurs",
+                                "{{producteur_id}}",
+                                "avis"
+                            ]
+                        },
+                        "description": "Public. Avis non masqués, note moyenne et nombre."
+                    }
+                },
+                {
+                    "name": "Admin : masquer un avis",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/avis/{{avis_id}}/masquer",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "avis",
+                                "{{avis_id}}",
+                                "masquer"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"motif\": \"Avis diffamatoire\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Admin : afficher un avis",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/avis/{{avis_id}}/afficher",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "avis",
+                                "{{avis_id}}",
+                                "afficher"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"motif\": \"Signalement infondé\"\n}"
+                        }
+                    }
+                }
+            ]
         },
         {
-          "name": "Modération : masquer",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/annonces/{{annonce_id}}/masquer", "host": ["{{base_url}}"], "path": ["api", "admin", "annonces", "{{annonce_id}}", "masquer"] },
-            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Prix trompeur signalé\"\n}" },
-            "description": "Motif obligatoire (422 sinon), journalisé dans journal_action."
-          }
+            "name": "Signalements",
+            "item": [
+                {
+                    "name": "Signaler une annonce",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/signalements",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "signalements"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"annonce_id\": 1,\n  \"motif\": \"Prix trompeur\",\n  \"description\": \"Le prix affiché ne correspond pas au marché.\"\n}"
+                        },
+                        "description": "Exactement une cible : annonce_id OU compte_vise_id. Pas d'auto-signalement, pas de doublon ouvert."
+                    }
+                },
+                {
+                    "name": "Signaler un compte",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/signalements",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "signalements"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"compte_vise_id\": 1,\n  \"motif\": \"Comportement inapproprié\",\n  \"description\": \"\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Mes signalements",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_acheteur}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/mes-signalements?statut=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "mes-signalements"
+                            ],
+                            "query": [
+                                {
+                                    "key": "statut",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Admin : liste des signalements",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/signalements?statut=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "signalements"
+                            ],
+                            "query": [
+                                {
+                                    "key": "statut",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Admin : traiter un signalement",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/signalements/{{signalement_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "signalements",
+                                "{{signalement_id}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"statut\": \"traite\",\n  \"decision_motif\": \"Annonce masquée après vérification\"\n}"
+                        },
+                        "description": "statut : en_cours | traite | rejete. decision_motif obligatoire pour traite/rejete. Journalisé + notification à l'auteur."
+                    }
+                }
+            ]
         },
         {
-          "name": "Modération : afficher",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/annonces/{{annonce_id}}/afficher", "host": ["{{base_url}}"], "path": ["api", "admin", "annonces", "{{annonce_id}}", "afficher"] },
-            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Signalement infondé\"\n}" }
-          }
-        },
-        {
-          "name": "Modération : retirer",
-          "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/annonces/{{annonce_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "annonces", "{{annonce_id}}"] },
-            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Contenu illicite\"\n}" }
-          }
-        },
-        {
-          "name": "Modération : liste admin",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": {
-              "raw": "{{base_url}}/api/admin/annonces?statut=&region=&categorie_id=&q=",
-              "host": ["{{base_url}}"],
-              "path": ["api", "admin", "annonces"],
-              "query": [
-                { "key": "statut", "value": "" }, { "key": "region", "value": "" },
-                { "key": "categorie_id", "value": "" }, { "key": "q", "value": "" }
-              ]
-            }
-          }
+            "name": "Administration",
+            "item": [
+                {
+                    "name": "Liste des utilisateurs",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/utilisateurs?q=&role=&statut=",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "utilisateurs"
+                            ],
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "",
+                                    "description": "Recherche par nom, email ou téléphone"
+                                },
+                                {
+                                    "key": "role",
+                                    "value": "",
+                                    "description": "producteur | acheteur | admin"
+                                },
+                                {
+                                    "key": "statut",
+                                    "value": "",
+                                    "description": "actif | suspendu"
+                                }
+                            ]
+                        },
+                        "description": "Liste paginée des comptes. Filtres : q, role, statut."
+                    }
+                },
+                {
+                    "name": "Suspendre un compte",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/utilisateurs/{{utilisateur_id}}/suspendre",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "utilisateurs",
+                                "{{utilisateur_id}}",
+                                "suspendre"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"motif\": \"Annonces frauduleuses signalées\"\n}"
+                        },
+                        "description": "Suspend un compte. Motif OBLIGATOIRE (422 sinon). Tracé dans journal_action. Un admin ne peut pas se suspendre lui-même."
+                    }
+                },
+                {
+                    "name": "Réactiver un compte",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token_admin}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/utilisateurs/{{utilisateur_id}}/reactiver",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "utilisateurs",
+                                "{{utilisateur_id}}",
+                                "reactiver"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"motif\": \"Situation régularisée\"\n}"
+                        },
+                        "description": "Réactive un compte suspendu. Motif OBLIGATOIRE."
+                    }
+                }
+            ]
         }
-      ]
-    },
-    {
-      "name": "Supervision admin",
-      "item": [
-        {
-          "name": "Journal des actions",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/journal?action=&admin_id=&date_debut=&date_fin=", "host": ["{{base_url}}"], "path": ["api", "admin", "journal"], "query": [{ "key": "action", "value": "" }, { "key": "admin_id", "value": "" }, { "key": "date_debut", "value": "" }, { "key": "date_fin", "value": "" }] },
-            "description": "Lecture seule. Filtres : action, admin_id, période."
-          }
-        },
-        {
-          "name": "Indicateurs globaux",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/indicateurs", "host": ["{{base_url}}"], "path": ["api", "admin", "indicateurs"] }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Compte",
-      "item": [
-        {
-          "name": "Mes notifications",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/notifications", "host": ["{{base_url}}"], "path": ["api", "notifications"] },
-            "description": "Non lues d'abord."
-          }
-        },
-        {
-          "name": "Marquer une notification lue",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/notifications/{{notification_id}}/lue", "host": ["{{base_url}}"], "path": ["api", "notifications", "{{notification_id}}", "lue"] }
-          }
-        },
-        {
-          "name": "Tout marquer lu",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/notifications/tout-lire", "host": ["{{base_url}}"], "path": ["api", "notifications", "tout-lire"] }
-          }
-        },
-        {
-          "name": "Statistiques producteur",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/producteur/statistiques", "host": ["{{base_url}}"], "path": ["api", "producteur", "statistiques"] }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Démo jury",
-      "item": [
-        {
-          "name": "401 sans jeton",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "{{base_url}}/api/moi", "host": ["{{base_url}}"], "path": ["api", "moi"] },
-            "description": "Attendu : 401 JSON."
-          }
-        },
-        {
-          "name": "405 méthode non autorisée",
-          "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "{{base_url}}/api/ping", "host": ["{{base_url}}"], "path": ["api", "ping"] },
-            "description": "Attendu : 405 JSON."
-          }
-        },
-        {
-          "name": "403 rôle insuffisant (acheteur sur admin)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/utilisateurs", "host": ["{{base_url}}"], "path": ["api", "admin", "utilisateurs"] },
-            "description": "Attendu : 403 JSON."
-          }
-        },
-        {
-          "name": "403 non-propriétaire (PUT annonce d'autrui)",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id_autrui}}", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id_autrui}}"] },
-            "body": { "mode": "raw", "raw": "{\n  \"titre\": \"Tentative\"\n}" },
-            "description": "Utiliser l'id d'une annonce d'un autre producteur. Attendu : 403."
-          }
-        },
-        {
-          "name": "422 validation (quantité négative)",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id}}/quantite", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id}}", "quantite"] },
-            "body": { "mode": "raw", "raw": "{\n  \"quantite\": -10\n}" },
-            "description": "Attendu : 422 JSON avec le détail par champ."
-          }
-        },
-        {
-          "name": "Commande > stock insuffisant (409)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/commandes", "host": ["{{base_url}}"], "path": ["api", "commandes"] },
-            "body": { "mode": "raw", "raw": "{\n  \"annonce_id\": 1,\n  \"quantite\": 999999\n}" },
-            "description": "Attendu : 422 à la création si stock dépassé, ou 409 à l'acceptation si le stock a été pris entre-temps."
-          }
-        },
-        {
-          "name": "Coordonnées avant / après acceptation",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}"] },
-            "description": "Avant acceptation : telephone/email/adresse absents (EF-28). Après : présents."
-          }
-        },
-        {
-          "name": "Annulation sans motif (422)",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/annuler", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "annuler"] },
-            "body": { "mode": "raw", "raw": "{}" },
-            "description": "Attendu : 422, motif obligatoire."
-          }
-        },
-        {
-          "name": "Avis avant commande terminée (refus)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/avis", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "avis"] },
-            "body": { "mode": "raw", "raw": "{\n  \"note\": 5\n}" },
-            "description": "Sur une commande acceptee/en_attente : attendu 409."
-          }
-        },
-        {
-          "name": "403 acheteur sur /api/admin/*",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/indicateurs", "host": ["{{base_url}}"], "path": ["api", "admin", "indicateurs"] },
-            "description": "Attendu : 403 JSON."
-          }
-        },
-        {
-          "name": "Injection SQL dans q",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "{{base_url}}/api/annonces?q=%27%20OR%201%3D1%20--", "host": ["{{base_url}}"], "path": ["api", "annonces"], "query": [{ "key": "q", "value": "' OR 1=1 --" }] },
-            "description": "Attendu : 200 avec 0 résultat (charge utile traitée comme texte)."
-          }
-        },
-        {
-          "name": "XSS stocké dans description",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/annonces", "host": ["{{base_url}}"], "path": ["api", "annonces"] },
-            "body": { "mode": "raw", "raw": "{\n  \"titre\": \"Test XSS\",\n  \"description\": \"<script>alert('xss')</script>\",\n  \"categorie_id\": 2,\n  \"quantite\": 10,\n  \"unite\": \"kg\",\n  \"prix\": 100,\n  \"localite\": \"Lomé\",\n  \"region\": \"Maritime\",\n  \"date_disponibilite\": \"2027-01-01\"\n}" },
-            "description": "Le texte est stocké tel quel ; le front doit l'échapper à l'affichage."
-          }
-        }
-      ]
-    },
-    {
-      "name": "Commandes",
-      "item": [
-        {
-          "name": "Créer une demande de commande",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/commandes", "host": ["{{base_url}}"], "path": ["api", "commandes"] },
-            "body": { "mode": "raw", "raw": "{\n  \"annonce_id\": 1,\n  \"quantite\": 20\n}" },
-            "description": "Acheteur. Contrôles : annonce active, quantité ≥ minimum, ≤ stock. Statut initial en_attente."
-          }
-        },
-        {
-          "name": "Mes commandes (acheteur)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/acheteur/commandes?statut=", "host": ["{{base_url}}"], "path": ["api", "acheteur", "commandes"], "query": [{ "key": "statut", "value": "" }] },
-            "description": "Ses commandes uniquement (RG06), filtre par statut."
-          }
-        },
-        {
-          "name": "Commandes reçues (producteur)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/producteur/commandes?statut=", "host": ["{{base_url}}"], "path": ["api", "producteur", "commandes"], "query": [{ "key": "statut", "value": "" }] },
-            "description": "Demandes sur SES annonces uniquement."
-          }
-        },
-        {
-          "name": "Détail commande",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}"] },
-            "description": "Acheteur, producteur concerné ou admin. Coordonnées de l'autre partie visibles seulement si acceptee/terminee (EF-28/RG12)."
-          }
-        },
-        {
-          "name": "Accepter la commande",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/accepter", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "accepter"] },
-            "description": "Transaction + verrou : stock déduit, prix figé, epuisee si stock = 0. 409 si stock insuffisant."
-          }
-        },
-        {
-          "name": "Refuser la commande",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/refuser", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "refuser"] },
-            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Stock insuffisant pour cette campagne\"\n}" },
-            "description": "Motif obligatoire (422 sinon)."
-          }
-        },
-        {
-          "name": "Annuler la commande",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/annuler", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "annuler"] },
-            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Plus besoin, commande passée par erreur\"\n}" },
-            "description": "Acheteur ou producteur concerné. Si acceptee : stock restitué dans la même transaction."
-          }
-        },
-        {
-          "name": "Confirmer la réception",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/confirmer-reception", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "confirmer-reception"] },
-            "description": "Acheteur uniquement, depuis statut acceptee → terminee."
-          }
-        },
-        {
-          "name": "Admin : liste des commandes",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/commandes?statut=&region=&reference=", "host": ["{{base_url}}"], "path": ["api", "admin", "commandes"], "query": [{ "key": "statut", "value": "" }, { "key": "region", "value": "" }, { "key": "reference", "value": "" }] },
-            "description": "Lecture seule : tous statuts, filtres, pagination."
-          }
-        }
-      ]
-    },
-    {
-      "name": "Besoins et propositions",
-      "item": [
-        {
-          "name": "Publier un besoin (acheteur)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/besoins", "host": ["{{base_url}}"], "path": ["api", "besoins"] },
-            "body": { "mode": "raw", "raw": "{\n  \"produit\": \"Maïs grain\",\n  \"categorie_id\": 3,\n  \"quantite\": 500,\n  \"unite\": \"kg\",\n  \"lieu_livraison\": \"Dapaong, Savanes\",\n  \"date_souhaitee\": \"2027-01-10\",\n  \"date_expiration\": \"2027-01-15\",\n  \"budget_indicatif\": 150000\n}" },
-            "description": "date_expiration obligatoire et dans le futur."
-          }
-        },
-        {
-          "name": "Mes besoins (acheteur)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/acheteur/besoins?statut=", "host": ["{{base_url}}"], "path": ["api", "acheteur", "besoins"], "query": [{ "key": "statut", "value": "" }] }
-          }
-        },
-        {
-          "name": "Annuler un besoin",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/besoins/{{besoin_id}}/annuler", "host": ["{{base_url}}"], "path": ["api", "besoins", "{{besoin_id}}", "annuler"] },
-            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Plus nécessaire\"\n}" }
-          }
-        },
-        {
-          "name": "Propositions reçues (acheteur)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/besoins/{{besoin_id}}/propositions", "host": ["{{base_url}}"], "path": ["api", "besoins", "{{besoin_id}}", "propositions"] }
-          }
-        },
-        {
-          "name": "Retenir une proposition",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/propositions/{{proposition_id}}/retenir", "host": ["{{base_url}}"], "path": ["api", "propositions", "{{proposition_id}}", "retenir"] },
-            "description": "Transaction : proposition retenue, autres refusées, besoin pourvu, commande en_attente créée."
-          }
-        },
-        {
-          "name": "Catalogue des besoins (producteur)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/besoins?q=&categorie_id=&region=&quantite_min=", "host": ["{{base_url}}"], "path": ["api", "besoins"], "query": [{ "key": "q", "value": "" }, { "key": "categorie_id", "value": "" }, { "key": "region", "value": "" }, { "key": "quantite_min", "value": "" }] },
-            "description": "Besoins ouverts non expirés, tri par date limite. Sans coordonnées privées."
-          }
-        },
-        {
-          "name": "Détail d'un besoin",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/besoins/{{besoin_id}}", "host": ["{{base_url}}"], "path": ["api", "besoins", "{{besoin_id}}"] },
-            "description": "404 si expiré/annulé/pourvu."
-          }
-        },
-        {
-          "name": "Proposer sur un besoin",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/besoins/{{besoin_id}}/propositions", "host": ["{{base_url}}"], "path": ["api", "besoins", "{{besoin_id}}", "propositions"] },
-            "body": { "mode": "raw", "raw": "{\n  \"annonce_id\": 1,\n  \"quantite\": 100,\n  \"prix_unitaire\": 380,\n  \"message\": \"Disponible sous 3 jours\"\n}" },
-            "description": "Une proposition par producteur et par besoin (409 sinon)."
-          }
-        },
-        {
-          "name": "Mes propositions (producteur)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/producteur/propositions?statut=", "host": ["{{base_url}}"], "path": ["api", "producteur", "propositions"], "query": [{ "key": "statut", "value": "" }] }
-          }
-        },
-        {
-          "name": "Retirer une proposition",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
-            "url": { "raw": "{{base_url}}/api/propositions/{{proposition_id}}/retirer", "host": ["{{base_url}}"], "path": ["api", "propositions", "{{proposition_id}}", "retirer"] }
-          }
-        },
-        {
-          "name": "Admin : liste des besoins",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/besoins?statut=&categorie_id=&q=", "host": ["{{base_url}}"], "path": ["api", "admin", "besoins"], "query": [{ "key": "statut", "value": "" }, { "key": "categorie_id", "value": "" }, { "key": "q", "value": "" }] }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Avis",
-      "item": [
-        {
-          "name": "Laisser un avis",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/commandes/{{commande_id}}/avis", "host": ["{{base_url}}"], "path": ["api", "commandes", "{{commande_id}}", "avis"] },
-            "body": { "mode": "raw", "raw": "{\n  \"note\": 5,\n  \"commentaire\": \"Très bon producteur, livraison rapide.\"\n}" },
-            "description": "Commande terminée uniquement, par l'acheteur ou le producteur vers l'autre partie. Un seul avis par auteur (409)."
-          }
-        },
-        {
-          "name": "Avis publics d'un producteur",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": { "raw": "{{base_url}}/api/producteurs/{{producteur_id}}/avis", "host": ["{{base_url}}"], "path": ["api", "producteurs", "{{producteur_id}}", "avis"] },
-            "description": "Public. Avis non masqués, note moyenne et nombre."
-          }
-        },
-        {
-          "name": "Admin : masquer un avis",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/avis/{{avis_id}}/masquer", "host": ["{{base_url}}"], "path": ["api", "admin", "avis", "{{avis_id}}", "masquer"] },
-            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Avis diffamatoire\"\n}" }
-          }
-        },
-        {
-          "name": "Admin : afficher un avis",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/avis/{{avis_id}}/afficher", "host": ["{{base_url}}"], "path": ["api", "admin", "avis", "{{avis_id}}", "afficher"] },
-            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Signalement infondé\"\n}" }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Signalements",
-      "item": [
-        {
-          "name": "Signaler une annonce",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/signalements", "host": ["{{base_url}}"], "path": ["api", "signalements"] },
-            "body": { "mode": "raw", "raw": "{\n  \"annonce_id\": 1,\n  \"motif\": \"Prix trompeur\",\n  \"description\": \"Le prix affiché ne correspond pas au marché.\"\n}" },
-            "description": "Exactement une cible : annonce_id OU compte_vise_id. Pas d'auto-signalement, pas de doublon ouvert."
-          }
-        },
-        {
-          "name": "Signaler un compte",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/signalements", "host": ["{{base_url}}"], "path": ["api", "signalements"] },
-            "body": { "mode": "raw", "raw": "{\n  \"compte_vise_id\": 1,\n  \"motif\": \"Comportement inapproprié\",\n  \"description\": \"\"\n}" }
-          }
-        },
-        {
-          "name": "Mes signalements",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
-            "url": { "raw": "{{base_url}}/api/mes-signalements?statut=", "host": ["{{base_url}}"], "path": ["api", "mes-signalements"], "query": [{ "key": "statut", "value": "" }] }
-          }
-        },
-        {
-          "name": "Admin : liste des signalements",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/signalements?statut=", "host": ["{{base_url}}"], "path": ["api", "admin", "signalements"], "query": [{ "key": "statut", "value": "" }] }
-          }
-        },
-        {
-          "name": "Admin : traiter un signalement",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/signalements/{{signalement_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "signalements", "{{signalement_id}}"] },
-            "body": { "mode": "raw", "raw": "{\n  \"statut\": \"traite\",\n  \"decision_motif\": \"Annonce masquée après vérification\"\n}" },
-            "description": "statut : en_cours | traite | rejete. decision_motif obligatoire pour traite/rejete. Journalisé + notification à l'auteur."
-          }
-        }
-      ]
-    },
-    {
-      "name": "Administration",
-      "item": [
-        {
-          "name": "Liste des utilisateurs",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": {
-              "raw": "{{base_url}}/api/admin/utilisateurs?q=&role=&statut=",
-              "host": ["{{base_url}}"],
-              "path": ["api", "admin", "utilisateurs"],
-              "query": [
-                { "key": "q", "value": "", "description": "Recherche par nom, email ou téléphone" },
-                { "key": "role", "value": "", "description": "producteur | acheteur | admin" },
-                { "key": "statut", "value": "", "description": "actif | suspendu" }
-              ]
-            },
-            "description": "Liste paginée des comptes. Filtres : q, role, statut."
-          }
-        },
-        {
-          "name": "Suspendre un compte",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/utilisateurs/{{utilisateur_id}}/suspendre", "host": ["{{base_url}}"], "path": ["api", "admin", "utilisateurs", "{{utilisateur_id}}", "suspendre"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"motif\": \"Annonces frauduleuses signalées\"\n}"
-            },
-            "description": "Suspend un compte. Motif OBLIGATOIRE (422 sinon). Tracé dans journal_action. Un admin ne peut pas se suspendre lui-même."
-          }
-        },
-        {
-          "name": "Réactiver un compte",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
-            "url": { "raw": "{{base_url}}/api/admin/utilisateurs/{{utilisateur_id}}/reactiver", "host": ["{{base_url}}"], "path": ["api", "admin", "utilisateurs", "{{utilisateur_id}}", "reactiver"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"motif\": \"Situation régularisée\"\n}"
-            },
-            "description": "Réactive un compte suspendu. Motif OBLIGATOIRE."
-          }
-        }
-      ]
-    }
-  ]
+    ]
 }

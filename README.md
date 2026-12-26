@@ -206,3 +206,12 @@ Transitions (RG08) : `en_attente â†’ acceptee|refusee|annulee`, `acceptee â†’ te
 - **S3** : commandes et gestion du stock
 - **S4** : besoins d'achat et propositions
 - **S5 (cette branche)** : avis, signalements, journal, notifications, indicateurs
+
+
+## Sécurité et démonstration (S6)
+
+- Durcissement : voir `docs/SECURITE.md` et `docs/API.md`.
+- Jeu de données jury : `php artisan db:seed --class=DemoSeeder` (comptes `@demo.tg`, mot de passe `Demo2026!`).
+- Rejouer la collection : `npx newman run postman/Terrovia.postman_collection.json -e postman/local.postman_environment.json` (ou import dans Postman).
+- Rate limiting : 6/min sur connexion/inscription, 60/min global par utilisateur/IP.
+- CORS : définir `FRONTEND_URL` dans `.env`.

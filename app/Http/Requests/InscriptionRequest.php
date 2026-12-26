@@ -23,7 +23,11 @@ class InscriptionRequest extends FormRequest
             // Téléphone OU e-mail obligatoire (au moins l'un des deux).
             'telephone' => ['required_without:email', 'nullable', 'string', 'max:20', Rule::unique('utilisateur', 'telephone')],
             'email' => ['required_without:telephone', 'nullable', 'email', 'max:150', Rule::unique('utilisateur', 'email')],
-            'mot_de_passe' => ['required', 'string', 'min:8', 'confirmed'],
+            'mot_de_passe' => [
+                'required', 'string', 'min:8', 'confirmed',
+                // Refuse les mots de passe courants (politique de mot de passe).
+                Rule::notIn(\App\Providers\AppServiceProvider::MOTS_DE_PASSE_COURANTS),
+            ],
             'role' => ['required', Rule::in(['producteur', 'acheteur'])],
             'type_acheteur' => ['nullable', 'required_if:role,acheteur', 'prohibited_if:role,producteur', Rule::in(['particulier', 'restaurant', 'grossiste', 'cooperative'])],
             'ville' => ['required', 'string', 'max:80'],

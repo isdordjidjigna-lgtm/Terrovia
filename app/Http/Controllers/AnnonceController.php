@@ -108,7 +108,8 @@ class AnnonceController extends Controller
         $this->authorize('uploadPhoto', $annonce);
 
         $request->validate([
-            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            // mimetypes vérifie le contenu réel du fichier (un .php renommé .jpg est refusé).
+            'photo' => ['required', 'image', 'mimetypes:image/jpeg,image/png', 'max:2048'],
         ]);
 
         // Nom généré aléatoirement : le nom d'origine n'est jamais utilisé.

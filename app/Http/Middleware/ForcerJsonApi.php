@@ -17,6 +17,21 @@ class ForcerJsonApi
     {
         $request->headers->set('Accept', 'application/json');
 
-        return $next($request);
+        $reponse = $next($request);
+
+        // En-têtes de sécurité sur toutes les réponses API (S6).
+        $reponse->headers->set('X-Content-Type-Options', 'nosniff');
+        $reponse->headers->set('X-Frame-Options', 'DENY');
+        $reponse->headers->set('Referrer-Policy', 'no-referrer');
+        // HSTS uniquement derrière HTTPS.
+        if ($request->secure()) {
+            $reponse->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        }
+        // Les réponses authentifiées ne doivent pas être mises en cache.
+        if ($request->user()) {
+            $reponse->headers->set('Cache-Control', 'no-store');
+        }
+
+        return $reponse;
     }
 }

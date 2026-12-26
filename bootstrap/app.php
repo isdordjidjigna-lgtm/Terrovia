@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'compte.actif' => \App\Http\Middleware\VerifierCompteActif::class,
         ]);
 
+        // Limitation de débit globale /api (60/min par utilisateur ou IP).
+        $middleware->api(prepend: ['throttle:api']);
+
         // Toutes les routes /api/* répondent en JSON, même sans en-tête Accept.
         $middleware->api(append: [\App\Http\Middleware\ForcerJsonApi::class]);
     })
