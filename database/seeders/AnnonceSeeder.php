@@ -96,6 +96,87 @@ class AnnonceSeeder extends Seeder
                 'region' => 'Plateaux',
                 'date_disponibilite' => now()->addDays(14)->toDateString(),
             ],
+            // --- 6 annonces supplémentaires : 3 régions, toutes catégories,
+            //     dont une épuisée pour les tests du catalogue. ---
+            [
+                'producteur_id' => $producteur1->id,
+                'categorie' => 'Fruits',
+                'titre' => 'Mangue fraîche',
+                'description' => 'Mangues douces de saison, calibre moyen à gros, vendues à la caisse ou au kilo.',
+                'quantite_disponible' => 400,
+                'unite' => 'kg',
+                'prix_unitaire' => 600,
+                'quantite_min' => 40,
+                'localite' => 'Kpalimé',
+                'region' => 'Plateaux',
+                'date_disponibilite' => now()->addDays(5)->toDateString(),
+            ],
+            [
+                'producteur_id' => $producteur2->id,
+                'categorie' => 'Légumineuses',
+                'titre' => 'Arachide décortiquée',
+                'description' => 'Arachides décortiquées et triées, idéales pour la cuisine et la transformation en pâte.',
+                'quantite_disponible' => 300,
+                'unite' => 'kg',
+                'prix_unitaire' => 450,
+                'quantite_min' => 50,
+                'localite' => 'Dapaong',
+                'region' => 'Savanes',
+                'date_disponibilite' => now()->addDays(8)->toDateString(),
+            ],
+            [
+                'producteur_id' => $producteur2->id,
+                'categorie' => 'Élevage',
+                'titre' => 'Viande de bœuf',
+                'description' => 'Viande de bœuf issue de l’élevage local, abattage sur demande. Vente au kilo, boucherie ou restaurant.',
+                'quantite_disponible' => 200,
+                'unite' => 'kg',
+                'prix_unitaire' => 3500,
+                'quantite_min' => 20,
+                'localite' => 'Dapaong',
+                'region' => 'Savanes',
+                'date_disponibilite' => now()->addDays(6)->toDateString(),
+            ],
+            [
+                'producteur_id' => $producteur1->id,
+                'categorie' => 'Céréales',
+                'titre' => 'Riz blanc local',
+                'description' => 'Riz blanc de variétés locales, bien usiné, disponible en sacs de 50 kg ou au kilo.',
+                'quantite_disponible' => 1000,
+                'unite' => 'kg',
+                'prix_unitaire' => 400,
+                'quantite_min' => 100,
+                'localite' => 'Lomé',
+                'region' => 'Maritime',
+                'date_disponibilite' => now()->addDays(10)->toDateString(),
+            ],
+            [
+                'producteur_id' => $producteur1->id,
+                'categorie' => 'Légumes',
+                'titre' => 'Carotte fraîche',
+                'description' => 'Carottes fraîches de qualité, vendues au kilo. Stock épuisé, annonce conservée pour l’historique.',
+                'quantite_disponible' => 0,
+                'unite' => 'kg',
+                'prix_unitaire' => 700,
+                'quantite_min' => 10,
+                'localite' => 'Kpalimé',
+                'region' => 'Plateaux',
+                'date_disponibilite' => now()->addDays(4)->toDateString(),
+                'statut' => 'epuisee',
+            ],
+            [
+                'producteur_id' => $producteur2->id,
+                'categorie' => 'Produits transformés',
+                'titre' => 'Huile de karité',
+                'description' => 'Huile de karité pure pressée à froid, bidons de 5 litres. Qualité cosmétique et alimentaire.',
+                'quantite_disponible' => 30,
+                'unite' => 'bidon',
+                'prix_unitaire' => 3500,
+                'quantite_min' => 5,
+                'localite' => 'Dapaong',
+                'region' => 'Savanes',
+                'date_disponibilite' => now()->addDays(12)->toDateString(),
+            ],
         ];
 
         foreach ($annonces as $donnees) {
@@ -104,7 +185,7 @@ class AnnonceSeeder extends Seeder
 
             Annonce::firstOrCreate(
                 ['titre' => $donnees['titre'], 'producteur_id' => $donnees['producteur_id']],
-                [...$donnees, 'categorie_id' => $categorie->id, 'statut' => 'active']
+                [...$donnees, 'categorie_id' => $categorie->id, 'statut' => $donnees['statut'] ?? 'active']
             );
         }
     }

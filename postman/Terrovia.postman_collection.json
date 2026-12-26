@@ -117,6 +117,223 @@
       ]
     },
     {
+      "name": "Annonces",
+      "item": [
+        {
+          "name": "Publier une annonce",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/annonces", "host": ["{{base_url}}"], "path": ["api", "annonces"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Igname frais de Kpalimé\",\n  \"description\": \"Igname de qualité supérieure, récolté cette semaine.\",\n  \"categorie_id\": 4,\n  \"quantite\": 500,\n  \"unite\": \"kg\",\n  \"prix\": 450,\n  \"quantite_minimale\": 50,\n  \"localite\": \"Kpalimé\",\n  \"region\": \"Plateaux\",\n  \"date_disponibilite\": \"2027-01-05\"\n}"
+            },
+            "description": "Rôle producteur. quantité > 0, prix > 0, unité dans la liste, catégorie existante."
+          }
+        },
+        {
+          "name": "Mes annonces",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/mes-annonces", "host": ["{{base_url}}"], "path": ["api", "mes-annonces"] }
+          }
+        },
+        {
+          "name": "Modifier une annonce",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id}}", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id}}"] },
+            "body": { "mode": "raw", "raw": "{\n  \"titre\": \"Tomate fraîche - nouveau prix\",\n  \"prix\": 550\n}" },
+            "description": "Propriétaire seul (403 sinon, RG05)."
+          }
+        },
+        {
+          "name": "Ajuster la quantité",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id}}/quantite", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id}}", "quantite"] },
+            "body": { "mode": "raw", "raw": "{\n  \"quantite\": 120\n}" },
+            "description": "RG03 : jamais négatif ; à 0 l'annonce passe « epuisee »."
+          }
+        },
+        {
+          "name": "Retirer une annonce",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id}}", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id}}"] },
+            "description": "Retrait logique : statut « retiree », la ligne est conservée."
+          }
+        },
+        {
+          "name": "Ajouter une photo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id}}/photo", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id}}", "photo"] },
+            "body": { "mode": "formdata", "formdata": [{ "key": "photo", "type": "file", "src": [] }] },
+            "description": "Image jpg/png, 2 Mo max, nom de fichier généré. Propriétaire seul."
+          }
+        },
+        {
+          "name": "Catalogue public",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/annonces?q=&categorie_id=&region=&localite=&prix_min=&prix_max=&quantite_min=&disponible=&tri=date_desc",
+              "host": ["{{base_url}}"],
+              "path": ["api", "annonces"],
+              "query": [
+                { "key": "q", "value": "" }, { "key": "categorie_id", "value": "" },
+                { "key": "region", "value": "" }, { "key": "localite", "value": "" },
+                { "key": "prix_min", "value": "" }, { "key": "prix_max", "value": "" },
+                { "key": "quantite_min", "value": "" }, { "key": "disponible", "value": "" },
+                { "key": "tri", "value": "date_desc", "description": "date_desc | prix_asc | prix_desc" }
+              ]
+            },
+            "description": "Sans jeton. 12/page, annonces actives avec stock > 0."
+          }
+        },
+        {
+          "name": "Détail annonce",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id}}", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id}}"] },
+            "description": "Détail + infos publiques du producteur (jamais téléphone/email/adresse)."
+          }
+        },
+        {
+          "name": "Catégories",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/categories", "host": ["{{base_url}}"], "path": ["api", "categories"] }
+          }
+        },
+        {
+          "name": "Modération : masquer",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/annonces/{{annonce_id}}/masquer", "host": ["{{base_url}}"], "path": ["api", "admin", "annonces", "{{annonce_id}}", "masquer"] },
+            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Prix trompeur signalé\"\n}" },
+            "description": "Motif obligatoire (422 sinon), journalisé dans journal_action."
+          }
+        },
+        {
+          "name": "Modération : afficher",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/annonces/{{annonce_id}}/afficher", "host": ["{{base_url}}"], "path": ["api", "admin", "annonces", "{{annonce_id}}", "afficher"] },
+            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Signalement infondé\"\n}" }
+          }
+        },
+        {
+          "name": "Modération : retirer",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/annonces/{{annonce_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "annonces", "{{annonce_id}}"] },
+            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Contenu illicite\"\n}" }
+          }
+        },
+        {
+          "name": "Modération : liste admin",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/admin/annonces?statut=&region=&categorie_id=&q=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "annonces"],
+              "query": [
+                { "key": "statut", "value": "" }, { "key": "region", "value": "" },
+                { "key": "categorie_id", "value": "" }, { "key": "q", "value": "" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Démo jury",
+      "item": [
+        {
+          "name": "401 sans jeton",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/moi", "host": ["{{base_url}}"], "path": ["api", "moi"] },
+            "description": "Attendu : 401 JSON."
+          }
+        },
+        {
+          "name": "405 méthode non autorisée",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/ping", "host": ["{{base_url}}"], "path": ["api", "ping"] },
+            "description": "Attendu : 405 JSON."
+          }
+        },
+        {
+          "name": "403 rôle insuffisant (acheteur sur admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/utilisateurs", "host": ["{{base_url}}"], "path": ["api", "admin", "utilisateurs"] },
+            "description": "Attendu : 403 JSON."
+          }
+        },
+        {
+          "name": "403 non-propriétaire (PUT annonce d'autrui)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id_autrui}}", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id_autrui}}"] },
+            "body": { "mode": "raw", "raw": "{\n  \"titre\": \"Tentative\"\n}" },
+            "description": "Utiliser l'id d'une annonce d'un autre producteur. Attendu : 403."
+          }
+        },
+        {
+          "name": "422 validation (quantité négative)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/annonces/{{annonce_id}}/quantite", "host": ["{{base_url}}"], "path": ["api", "annonces", "{{annonce_id}}", "quantite"] },
+            "body": { "mode": "raw", "raw": "{\n  \"quantite\": -10\n}" },
+            "description": "Attendu : 422 JSON avec le détail par champ."
+          }
+        },
+        {
+          "name": "Injection SQL dans q",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/annonces?q=%27%20OR%201%3D1%20--", "host": ["{{base_url}}"], "path": ["api", "annonces"], "query": [{ "key": "q", "value": "' OR 1=1 --" }] },
+            "description": "Attendu : 200 avec 0 résultat (charge utile traitée comme texte)."
+          }
+        },
+        {
+          "name": "XSS stocké dans description",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/annonces", "host": ["{{base_url}}"], "path": ["api", "annonces"] },
+            "body": { "mode": "raw", "raw": "{\n  \"titre\": \"Test XSS\",\n  \"description\": \"<script>alert('xss')</script>\",\n  \"categorie_id\": 2,\n  \"quantite\": 10,\n  \"unite\": \"kg\",\n  \"prix\": 100,\n  \"localite\": \"Lomé\",\n  \"region\": \"Maritime\",\n  \"date_disponibilite\": \"2027-01-01\"\n}" },
+            "description": "Le texte est stocké tel quel ; le front doit l'échapper à l'affichage."
+          }
+        }
+      ]
+    },
+    {
       "name": "Administration",
       "item": [
         {

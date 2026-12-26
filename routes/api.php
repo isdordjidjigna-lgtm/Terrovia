@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnonceController as AdminAnnonceController;
 use App\Http\Controllers\Admin\UtilisateurController;
+use App\Http\Controllers\AnnonceController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,7 +13,8 @@ use Illuminate\Support\Facades\Route;
 | Routes API Terrovia
 |--------------------------------------------------------------------------
 |
-| Étape S1 : comptes, rôles et authentification (Sanctum).
+| S1 : comptes, rôles, authentification (Sanctum).
+| S2 : annonces et catalogue public.
 |
 */
 
@@ -20,6 +24,11 @@ Route::middleware('throttle:6,1')->group(function () {
     Route::post('/connexion', [AuthController::class, 'connexion']);
 });
 
+// --- Catalogue public (sans jeton) ---
+Route::get('/categories', [CatalogueController::class, 'categories']);
+Route::get('/annonces', [CatalogueController::class, 'index']);
+Route::get('/annonces/{annonce}', [CatalogueController::class, 'show']);
+
 // --- Routes authentifiées (jeton Sanctum + compte non suspendu) ---
 Route::middleware(['auth:sanctum', 'compte.actif'])->group(function () {
     Route::post('/deconnexion', [AuthController::class, 'deconnexion']);
@@ -27,22 +36,37 @@ Route::middleware(['auth:sanctum', 'compte.actif'])->group(function () {
     Route::put('/moi', [ProfilController::class, 'mettreAJour']);
 });
 
-// --- Routes de test par rôle ---
+// --- Espace producteur ---
 Route::middleware(['auth:sanctum', 'compte.actif', 'role:producteur'])->group(function () {
     Route::get('/producteur/ping', fn () => response()->json(['role' => 'producteur', 'statut' => 'ok']));
+
+    Route::post('/annonces', [AnnonceController::class, 'store']);
+    Route::get('/mes-annonces', [AnnonceController::class, 'mes']);
+    Route::put('/annonces/{annonce}', [AnnonceController::class, 'update']);
+    Route::patch('/annonces/{annonce}/quantite', [AnnonceController::class, 'quantite']);
+    Route::delete('/annonces/{annonce}', [AnnonceController::class, 'destroy']);
+    Route::post('/annonces/{annonce}/photo', [AnnonceController::class, 'photo']);
 });
 
+// --- Espace acheteur (route de test) ---
 Route::middleware(['auth:sanctum', 'compte.actif', 'role:acheteur'])->group(function () {
     Route::get('/acheteur/ping', fn () => response()->json(['role' => 'acheteur', 'statut' => 'ok']));
 });
 
+// --- Administration ---
 Route::middleware(['auth:sanctum', 'compte.actif', 'role:admin'])->group(function () {
     Route::get('/admin/ping', fn () => response()->json(['role' => 'admin', 'statut' => 'ok']));
 
-    // Administration des comptes.
+    // Comptes utilisateurs.
     Route::get('/admin/utilisateurs', [UtilisateurController::class, 'index']);
     Route::patch('/admin/utilisateurs/{id}/suspendre', [UtilisateurController::class, 'suspendre']);
     Route::patch('/admin/utilisateurs/{id}/reactiver', [UtilisateurController::class, 'reactiver']);
+
+    // Modération des annonces.
+    Route::get('/admin/annonces', [AdminAnnonceController::class, 'index']);
+    Route::patch('/admin/annonces/{annonce}/masquer', [AdminAnnonceController::class, 'masquer']);
+    Route::patch('/admin/annonces/{annonce}/afficher', [AdminAnnonceController::class, 'afficher']);
+    Route::delete('/admin/annonces/{annonce}', [AdminAnnonceController::class, 'destroy']);
 });
 
 // --- Route de vérification (étape S0, conservée) ---

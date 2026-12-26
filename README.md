@@ -114,8 +114,40 @@ Messages en français (`lang/fr`).
 La requête **Connexion** enregistre automatiquement le jeton dans la variable
 correspondante au rôle du compte connecté.
 
+## API — Étape S2 : annonces et catalogue
+
+### Producteur (`role:producteur`)
+
+| Méthode | Route | Description |
+|---|---|---|
+| POST | `/api/annonces` | Publier une annonce (`titre`, `description`, `categorie_id`, `quantite`, `unite`, `prix`, `localite`, `region`, `date_disponibilite`, `quantite_minimale` facultatif) |
+| GET | `/api/mes-annonces` | Ses annonces, tous statuts, paginé |
+| PUT | `/api/annonces/{id}` | Modifier — propriétaire seul (RG05) |
+| PATCH | `/api/annonces/{id}/quantite` | Ajuster le stock (jamais négatif ; 0 → `epuisee`) |
+| DELETE | `/api/annonces/{id}` | Retrait logique (`retiree`), jamais d'effacement physique |
+| POST | `/api/annonces/{id}/photo` | Image jpg/png ≤ 2 Mo, nom généré |
+
+### Public (sans jeton)
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/api/categories` | Liste des catégories |
+| GET | `/api/annonces` | Catalogue : annonces actives avec stock > 0 ; filtres `q`, `categorie_id`, `region`, `localite`, `prix_min`, `prix_max`, `quantite_min`, `disponible` ; tri `date_desc`/`prix_asc`/`prix_desc` (inconnu → 422) ; 12/page |
+| GET | `/api/annonces/{id}` | Détail + infos **publiques** du producteur (jamais téléphone/email/adresse, RG12) |
+
+### Administrateur — modération des annonces
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/api/admin/annonces` | Toutes les annonces, tous statuts, filtrables |
+| PATCH | `/api/admin/annonces/{id}/masquer` | `motif` obligatoire, journalisé |
+| PATCH | `/api/admin/annonces/{id}/afficher` | Réaffiche une annonce masquée, journalisé |
+| DELETE | `/api/admin/annonces/{id}` | Retrait logique, `motif` obligatoire, journalisé |
+
+Le seed contient **12 annonces** (3 régions, toutes catégories, une épuisée).
+
 ## Étapes
 
 - **S0** : mise en place — schéma, modèles, seeders, `/api/ping`
-- **S1 (cette branche)** : comptes, rôles et authentification Sanctum
-- **S2+** : annonces, commandes, besoins d'achat, modération
+- **S1** : comptes, rôles et authentification Sanctum
+- **S2 (cette branche)** : annonces, catalogue public, modération
