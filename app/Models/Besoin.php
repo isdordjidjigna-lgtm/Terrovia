@@ -55,4 +55,21 @@ class Besoin extends Model
     {
         return $this->hasMany(Proposition::class, 'besoin_id');
     }
+
+    /**
+     * Vrai si la date limite est dépassée (strictement avant aujourd'hui).
+     * Un besoin échu est traité comme expiré même si la commande
+     * besoins:expirer n'a pas encore tourné.
+     */
+    public function estExpire(): bool
+    {
+        return $this->date_expiration->lt(now()->startOfDay());
+    }
+
+    /** Besoins réellement ouverts : statut ouvert ET date limite non dépassée. */
+    public function scopeOuvert($query)
+    {
+        return $query->where('statut', 'ouvert')
+            ->whereDate('date_expiration', '>=', now()->toDateString());
+    }
 }

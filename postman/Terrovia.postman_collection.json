@@ -452,6 +452,107 @@
       ]
     },
     {
+      "name": "Besoins et propositions",
+      "item": [
+        {
+          "name": "Publier un besoin (acheteur)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/besoins", "host": ["{{base_url}}"], "path": ["api", "besoins"] },
+            "body": { "mode": "raw", "raw": "{\n  \"produit\": \"Maïs grain\",\n  \"categorie_id\": 3,\n  \"quantite\": 500,\n  \"unite\": \"kg\",\n  \"lieu_livraison\": \"Dapaong, Savanes\",\n  \"date_souhaitee\": \"2027-01-10\",\n  \"date_expiration\": \"2027-01-15\",\n  \"budget_indicatif\": 150000\n}" },
+            "description": "date_expiration obligatoire et dans le futur."
+          }
+        },
+        {
+          "name": "Mes besoins (acheteur)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/acheteur/besoins?statut=", "host": ["{{base_url}}"], "path": ["api", "acheteur", "besoins"], "query": [{ "key": "statut", "value": "" }] }
+          }
+        },
+        {
+          "name": "Annuler un besoin",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/besoins/{{besoin_id}}/annuler", "host": ["{{base_url}}"], "path": ["api", "besoins", "{{besoin_id}}", "annuler"] },
+            "body": { "mode": "raw", "raw": "{\n  \"motif\": \"Plus nécessaire\"\n}" }
+          }
+        },
+        {
+          "name": "Propositions reçues (acheteur)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/besoins/{{besoin_id}}/propositions", "host": ["{{base_url}}"], "path": ["api", "besoins", "{{besoin_id}}", "propositions"] }
+          }
+        },
+        {
+          "name": "Retenir une proposition",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_acheteur}}" }],
+            "url": { "raw": "{{base_url}}/api/propositions/{{proposition_id}}/retenir", "host": ["{{base_url}}"], "path": ["api", "propositions", "{{proposition_id}}", "retenir"] },
+            "description": "Transaction : proposition retenue, autres refusées, besoin pourvu, commande en_attente créée."
+          }
+        },
+        {
+          "name": "Catalogue des besoins (producteur)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/besoins?q=&categorie_id=&region=&quantite_min=", "host": ["{{base_url}}"], "path": ["api", "besoins"], "query": [{ "key": "q", "value": "" }, { "key": "categorie_id", "value": "" }, { "key": "region", "value": "" }, { "key": "quantite_min", "value": "" }] },
+            "description": "Besoins ouverts non expirés, tri par date limite. Sans coordonnées privées."
+          }
+        },
+        {
+          "name": "Détail d'un besoin",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/besoins/{{besoin_id}}", "host": ["{{base_url}}"], "path": ["api", "besoins", "{{besoin_id}}"] },
+            "description": "404 si expiré/annulé/pourvu."
+          }
+        },
+        {
+          "name": "Proposer sur un besoin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/besoins/{{besoin_id}}/propositions", "host": ["{{base_url}}"], "path": ["api", "besoins", "{{besoin_id}}", "propositions"] },
+            "body": { "mode": "raw", "raw": "{\n  \"annonce_id\": 1,\n  \"quantite\": 100,\n  \"prix_unitaire\": 380,\n  \"message\": \"Disponible sous 3 jours\"\n}" },
+            "description": "Une proposition par producteur et par besoin (409 sinon)."
+          }
+        },
+        {
+          "name": "Mes propositions (producteur)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/producteur/propositions?statut=", "host": ["{{base_url}}"], "path": ["api", "producteur", "propositions"], "query": [{ "key": "statut", "value": "" }] }
+          }
+        },
+        {
+          "name": "Retirer une proposition",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_producteur}}" }],
+            "url": { "raw": "{{base_url}}/api/propositions/{{proposition_id}}/retirer", "host": ["{{base_url}}"], "path": ["api", "propositions", "{{proposition_id}}", "retirer"] }
+          }
+        },
+        {
+          "name": "Admin : liste des besoins",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/admin/besoins?statut=&categorie_id=&q=", "host": ["{{base_url}}"], "path": ["api", "admin", "besoins"], "query": [{ "key": "statut", "value": "" }, { "key": "categorie_id", "value": "" }, { "key": "q", "value": "" }] }
+          }
+        }
+      ]
+    },
+    {
       "name": "Administration",
       "item": [
         {

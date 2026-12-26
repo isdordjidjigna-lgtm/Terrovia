@@ -24,7 +24,9 @@ return new class extends Migration
             $table->date('date_souhaitee');
             $table->decimal('budget_indicatif', 12, 2)->nullable();
             $table->date('date_expiration');
-            $table->enum('statut', ['ouvert', 'pourvu', 'expire'])->default('ouvert');
+            // 'annule' ajouté en S4 : le script SQL ne prévoyait pas d'annulation
+            // de besoin alors que l'API l'expose (écart documenté).
+            $table->enum('statut', ['ouvert', 'pourvu', 'expire', 'annule'])->default('ouvert');
             $table->timestamp('created_at')->useCurrent();
         });
 

@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\VerifierRole::class,
             'compte.actif' => \App\Http\Middleware\VerifierCompteActif::class,
         ]);
+
+        // Toutes les routes /api/* répondent en JSON, même sans en-tête Accept.
+        $middleware->api(append: [\App\Http\Middleware\ForcerJsonApi::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

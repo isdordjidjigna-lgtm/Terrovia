@@ -162,9 +162,28 @@ Le seed contient **12 annonces** (3 régions, toutes catégories, une épuisée)
 
 Transitions (RG08) : `en_attente → acceptee|refusee|annulee`, `acceptee → terminee|annulee`. Chaque changement écrit `historique_commande` et notifie l'autre partie.
 
+### Besoins d'achat et propositions (S4)
+
+| Méthode | Route | Rôle | Description |
+|---|---|---|---|
+| POST | `/api/besoins` | acheteur | Publier un besoin (`produit`, `categorie_id`, `quantite`, `unite`, `lieu_livraison`, `date_expiration` future, `budget_indicatif` facultatif) |
+| GET | `/api/acheteur/besoins` | acheteur | Ses besoins, `?statut=`, avec `propositions_count` |
+| PATCH | `/api/besoins/{id}/annuler` | acheteur | `motif` obligatoire, besoin encore ouvert |
+| GET | `/api/besoins/{id}/propositions` | acheteur | Propositions reçues sur son besoin |
+| PATCH | `/api/propositions/{id}/retenir` | acheteur | Transaction : proposition retenue, autres refusées, besoin `pourvu`, **commande `en_attente` créée** |
+| GET | `/api/besoins` | producteur | Besoins ouverts non expirés ; filtres `q`, `categorie_id`, `region`, `quantite_min` ; tri par date limite |
+| GET | `/api/besoins/{id}` | producteur | Détail (404 si clos/expiré) |
+| POST | `/api/besoins/{id}/propositions` | producteur | `annonce_id` (la sienne, active), `quantite` ≤ stock, `prix_unitaire`, `message` ; 1 proposition/besoin (409) |
+| GET | `/api/producteur/propositions` | producteur | Ses propositions et statuts |
+| PATCH | `/api/propositions/{id}/retirer` | producteur | Retire une proposition `en_attente` |
+| GET | `/api/admin/besoins` | admin | Lecture seule, filtres |
+
+**Expiration** : `php artisan besoins:expirer` passe en `expire` les besoins dont `date_expiration` est dépassée (propositions en attente → `non_retenue`, notification à l'acheteur). Planifié chaque heure : `php artisan schedule:work` en local, `schedule:run` via cron en production. Un besoin échu est aussi traité comme expiré à la lecture.
+
 ## Étapes
 
 - **S0** : mise en place — schéma, modèles, seeders, `/api/ping`
 - **S1** : comptes, rôles et authentification Sanctum
 - **S2** : annonces, catalogue public, modération
-- **S3 (cette branche)** : commandes et gestion du stock
+- **S3** : commandes et gestion du stock
+- **S4 (cette branche)** : besoins d'achat et propositions

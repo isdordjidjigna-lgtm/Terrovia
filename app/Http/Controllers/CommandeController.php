@@ -2,16 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\GereCommandes;
 use App\Http\Requests\MotifActionRequest;
 use App\Http\Requests\StoreCommandeRequest;
 use App\Models\Annonce;
 use App\Models\Commande;
-use App\Models\HistoriqueCommande;
-use App\Models\Notification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Commandes : demandes d'achat d'un acheteur sur une annonce (S3).
@@ -26,6 +24,8 @@ use Illuminate\Support\Str;
  */
 class CommandeController extends Controller
 {
+    use GereCommandes;
+
     /** Statuts dans lesquels les coordonnées de l'autre partie sont visibles. */
     private const STATUTS_COORDONNEES = ['acceptee', 'terminee'];
 
@@ -324,46 +324,4 @@ class CommandeController extends Controller
         });
     }
 
-    /**
-     * Écrit une ligne dans historique_commande (RG08).
-     * NB : la table n'a pas de colonne auteur — l'acteur est implicite
-     * (seule une partie peut déclencher chaque transition).
-     */
-    private function historiser(Commande $commande, string $ancien, string $nouveau, ?string $motif): void
-    {
-        HistoriqueCommande::create([
-            'commande_id' => $commande->id,
-            'ancien_statut' => $ancien,
-            'nouveau_statut' => $nouveau,
-            'motif' => $motif,
-        ]);
-    }
-
-    /** Transition de statut + historique (utilisé par refuser). */
-    private function changerStatut(Commande $commande, string $nouveau, ?string $motif): void
-    {
-        $ancien = $commande->statut;
-        $commande->update(['statut' => $nouveau]);
-        $this->historiser($commande->fresh(), $ancien, $nouveau, $motif);
-    }
-
-    private function notifier(int $utilisateurId, string $type, string $message): void
-    {
-        Notification::create([
-            'utilisateur_id' => $utilisateurId,
-            'type' => $type,
-            'message' => $message,
-            'lu' => false,
-        ]);
-    }
-
-    /** Référence unique lisible : CMD-YYMMDD-XXXXXX (≤ 20 caractères). */
-    private function genererReference(): string
-    {
-        do {
-            $reference = 'CMD-'.now()->format('ymd').'-'.strtoupper(Str::random(6));
-        } while (Commande::where('reference', $reference)->exists());
-
-        return $reference;
-    }
 }

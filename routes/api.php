@@ -1,13 +1,16 @@
 <?php
 
 use App\Http\Controllers\Admin\AnnonceController as AdminAnnonceController;
+use App\Http\Controllers\Admin\BesoinController as AdminBesoinController;
 use App\Http\Controllers\Admin\CommandeController as AdminCommandeController;
 use App\Http\Controllers\Admin\UtilisateurController;
 use App\Http\Controllers\AnnonceController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BesoinController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\PropositionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -60,6 +63,13 @@ Route::middleware(['auth:sanctum', 'compte.actif', 'role:producteur'])->group(fu
     Route::get('/producteur/commandes', [CommandeController::class, 'commandesProducteur']);
     Route::patch('/commandes/{commande}/accepter', [CommandeController::class, 'accepter']);
     Route::patch('/commandes/{commande}/refuser', [CommandeController::class, 'refuser']);
+
+    // Besoins d'achat ouverts et propositions.
+    Route::get('/besoins', [BesoinController::class, 'index']);
+    Route::get('/besoins/{besoin}', [BesoinController::class, 'show']);
+    Route::post('/besoins/{besoin}/propositions', [BesoinController::class, 'proposer']);
+    Route::get('/producteur/propositions', [BesoinController::class, 'mesPropositions']);
+    Route::patch('/propositions/{proposition}/retirer', [PropositionController::class, 'retirer']);
 });
 
 // --- Espace acheteur ---
@@ -70,6 +80,13 @@ Route::middleware(['auth:sanctum', 'compte.actif', 'role:acheteur'])->group(func
     Route::post('/commandes', [CommandeController::class, 'store']);
     Route::get('/acheteur/commandes', [CommandeController::class, 'mesCommandes']);
     Route::patch('/commandes/{commande}/confirmer-reception', [CommandeController::class, 'confirmerReception']);
+
+    // Besoins d'achat et suivi des propositions.
+    Route::post('/besoins', [BesoinController::class, 'store']);
+    Route::get('/acheteur/besoins', [BesoinController::class, 'mesBesoins']);
+    Route::patch('/besoins/{besoin}/annuler', [BesoinController::class, 'annuler']);
+    Route::get('/besoins/{besoin}/propositions', [BesoinController::class, 'propositions']);
+    Route::patch('/propositions/{proposition}/retenir', [PropositionController::class, 'retenir']);
 });
 
 // --- Administration ---
@@ -89,6 +106,9 @@ Route::middleware(['auth:sanctum', 'compte.actif', 'role:admin'])->group(functio
 
     // Consultation des commandes (lecture seule).
     Route::get('/admin/commandes', [AdminCommandeController::class, 'index']);
+
+    // Consultation des besoins (lecture seule).
+    Route::get('/admin/besoins', [AdminBesoinController::class, 'index']);
 });
 
 // --- Route de vérification (étape S0, conservée) ---
