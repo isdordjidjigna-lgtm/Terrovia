@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+
+/*
+| Palette extraite des maquettes Figma (docs/FRONT.md) :
+| encre #181818, foret #206040, creme #f8f8f0, sable #f0d8b0,
+| paille #f8f0c8, terre #705030. Aucune couleur inventee.
+*/
+@theme {
+    --color-encre: #181818;
+    --color-foret: #206040;
+    --color-foret-fonce: #103828;
+    --color-foret-doux: #e8f0e8;
+    --color-creme: #f8f8f0;
+    --color-sable: #f0d8b0;
+    --color-paille: #f8f0c8;
+    --color-terre: #705030;
+    --color-gris: #585858;
+    --color-brume: #909090;
+
+    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+        'Helvetica Neue', Arial, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    @apply bg-creme text-encre font-sans antialiased;
+}
+
+[x-cloak] {
+    display: none !important;
+}

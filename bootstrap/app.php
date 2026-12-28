@@ -19,8 +19,16 @@ return Application::configure(basePath: dirname(__DIR__))
             'compte.actif' => \App\Http\Middleware\VerifierCompteActif::class,
         ]);
 
-        // Limitation de débit globale /api (60/min par utilisateur ou IP).
-        $middleware->api(prepend: ['throttle:api']);
+        // Les invités sont renvoyés vers la page de connexion du front.
+        $middleware->redirectGuestsTo('/connexion');
+
+        // Routes /api stateful : le front Blade same-origin est authentifié
+        // par cookie de session (Sanctum stateful + CSRF). Les requêtes avec
+        // jeton Bearer (Postman, tests) ne passent pas par ce middleware.
+        $middleware->api(prepend: [
+            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+            'throttle:api',
+        ]);
 
         // Toutes les routes /api/* répondent en JSON, même sans en-tête Accept.
         $middleware->api(append: [\App\Http\Middleware\ForcerJsonApi::class]);

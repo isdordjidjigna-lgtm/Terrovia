@@ -215,3 +215,10 @@ Transitions (RG08) : `en_attente â†’ acceptee|refusee|annulee`, `acceptee â†’ te
 - Rejouer la collection : `npx newman run postman/Terrovia.postman_collection.json -e postman/local.postman_environment.json` (ou import dans Postman).
 - Rate limiting : 6/min sur connexion/inscription, 60/min global par utilisateur/IP.
 - CORS : définir `FRONTEND_URL` dans `.env`.
+
+## Front web (F1)
+
+- Pages Blade + Tailwind 4 (Vite) + Alpine.js : voir ``docs/FRONT.md``.
+- ``npm install && npm run dev`` (ou ``npm run build``) + ``php artisan serve``.
+- Auth front = session Laravel + Sanctum stateful ; aucun jeton côté client.
+- Captures : ``docs/captures/``.
