@@ -16,6 +16,13 @@ class FrontTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Les tests n'ont pas besoin des assets Vite compilés.
+        $this->withoutVite();
+    }
+
     private function utilisateur(array $attrs = []): Utilisateur
     {
         return Utilisateur::create(array_merge([
