@@ -18,7 +18,7 @@
     <div x-show="chargement" class="bg-white rounded-xl border border-encre/10 p-10 text-center text-gris">Chargement…</div>
 
     <div x-show="!chargement" class="space-y-6">
-        <x-alerte x-show="message" x-text="message" x-cloak class="hidden"></x-alerte>
+        <x-alerte x-show="message" x-text="message" x-cloak ></x-alerte>
 
         <form @submit.prevent="enregistrer()" class="bg-white rounded-xl border border-encre/10 p-6 space-y-4">
             <h2 class="font-bold text-lg">Informations du compte</h2>

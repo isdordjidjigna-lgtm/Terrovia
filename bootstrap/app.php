@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Alias des middlewares S1/S2.
         $middleware->alias([
             'role' => \App\Http\Middleware\VerifierRole::class,
+            'role.web' => \App\Http\Middleware\RestreindreRoleWeb::class,
             'compte.actif' => \App\Http\Middleware\VerifierCompteActif::class,
         ]);
 

@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Annonce;
-use App\Models\Avis;
+use App\Models\Besoin;
 use App\Models\Categorie;
+use App\Models\Commande;
 use App\Models\Utilisateur;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
@@ -109,5 +110,107 @@ class PageController extends Controller
     public function profil(): View
     {
         return view('pages.profil');
+    }
+
+    // ---------------- F2 : espaces acheteur et producteur ----------------
+    // Toutes ces pages sont des coquilles : les données viennent de /api/*
+    // via fetch() (authentification stateful), aucune règle métier ici.
+
+    /** GET /espace — redirige vers le tableau de bord du rôle. */
+    public function espace(): RedirectResponse
+    {
+        return redirect()->route(match (Auth::user()->role) {
+            'producteur' => 'espace.producteur',
+            'admin' => 'profil',
+            default => 'espace.acheteur',
+        });
+    }
+
+    /** GET /espace/acheteur — tableau de bord (maquette 11). */
+    public function espaceAcheteur(): View
+    {
+        return view('pages.espace.acheteur');
+    }
+
+    /** GET /espace/producteur — tableau de bord (maquette 08). */
+    public function espaceProducteur(): View
+    {
+        return view('pages.espace.producteur');
+    }
+
+    /** GET /mes-commandes — liste des commandes de l'acheteur (maquette 28). */
+    public function mesCommandes(): View
+    {
+        return view('pages.commandes.index');
+    }
+
+    /** GET /commandes/{commande} — suivi d'une commande (maquettes 15/21/22/29). */
+    public function commande(Commande $commande): View
+    {
+        return view('pages.commandes.show', ['commandeId' => $commande->id]);
+    }
+
+    /** GET /commande/nouvelle/{annonce} — demande de commande (maquette 14). */
+    public function commandeNouvelle(Annonce $annonce): View
+    {
+        abort_if($annonce->statut !== 'active', 404);
+
+        return view('pages.commandes.nouvelle', ['annonce' => $annonce]);
+    }
+
+    /** GET /mes-besoins — besoins de l'acheteur + création (maquettes 13/26). */
+    public function mesBesoins(): View
+    {
+        return view('pages.besoins.index');
+    }
+
+    /** GET /besoins/{besoin}/propositions — propositions reçues (maquette 27). */
+    public function besoinPropositions(Besoin $besoin): View
+    {
+        abort_if($besoin->acheteur_id !== Auth::id(), 403);
+
+        return view('pages.besoins.propositions', ['besoinId' => $besoin->id]);
+    }
+
+    /** GET /mes-annonces — annonces du producteur (maquette 09 + actions). */
+    public function mesAnnonces(): View
+    {
+        return view('pages.annonces.index');
+    }
+
+    /** GET /mes-annonces/{annonce}/modifier — édition (annonce ou nouvelle). */
+    public function annonceForm(?Annonce $annonce = null): View
+    {
+        return view('pages.annonces.formulaire', ['annonce' => $annonce]);
+    }
+
+    /** GET /demandes — commandes reçues par le producteur (maquettes 10/21). */
+    public function demandes(): View
+    {
+        return view('pages.commandes.demandes');
+    }
+
+    /** GET /besoins-achat — besoins ouverts des acheteurs (maquette 23). */
+    public function besoinsAchat(): View
+    {
+        return view('pages.besoins.achat');
+    }
+
+    /** GET /besoins-achat/{besoin} — détail + proposition (maquette 24). */
+    public function besoinAchat(Besoin $besoin): View
+    {
+        return view('pages.besoins.achat-show', ['besoinId' => $besoin->id]);
+    }
+
+    /** GET /mes-propositions — propositions du producteur. */
+    public function mesPropositions(): View
+    {
+        return view('pages.besoins.propositions-producteur');
+    }
+
+    /** GET /notifications — notifications personnelles (maquettes 25/30). */
+    public function notifications(): View
+    {
+        return view('pages.notifications');
     }
 }
