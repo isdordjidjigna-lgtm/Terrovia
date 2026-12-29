@@ -18,12 +18,24 @@
                 </a>
 
                 {{-- Navigation bureau --}}
-                <div class="hidden md:flex items-center gap-6 text-sm">
+                <div class="hidden md:flex items-center gap-6 text-sm" x-data="notificationsBadge()">
                     <a href="{{ route('catalogue') }}" class="hover:text-paille transition-colors">Catalogue</a>
                     @auth
-                        @if(auth()->user()->role === 'producteur')
-                            <a href="{{ url('/catalogue') }}" class="hover:text-paille transition-colors">Mes annonces</a>
+                        @if(auth()->user()->role === 'acheteur')
+                            <a href="{{ route('espace.acheteur') }}" class="hover:text-paille transition-colors">Mon espace</a>
+                            <a href="{{ route('mes-commandes') }}" class="hover:text-paille transition-colors">Commandes</a>
+                            <a href="{{ route('mes-besoins') }}" class="hover:text-paille transition-colors">Besoins</a>
+                        @elseif(auth()->user()->role === 'producteur')
+                            <a href="{{ route('espace.producteur') }}" class="hover:text-paille transition-colors">Mon espace</a>
+                            <a href="{{ route('mes-annonces') }}" class="hover:text-paille transition-colors">Mes annonces</a>
+                            <a href="{{ route('demandes') }}" class="hover:text-paille transition-colors">Demandes</a>
+                            <a href="{{ route('besoins-achat') }}" class="hover:text-paille transition-colors">Besoins</a>
                         @endif
+                        <a href="{{ route('notifications') }}" class="relative hover:text-paille transition-colors">
+                            Notifications
+                            <span x-show="nonLues > 0" x-text="nonLues" x-cloak
+                                  class="absolute -top-2 -right-4 min-w-5 h-5 px-1 rounded-full bg-terre text-creme text-[10px] font-bold flex items-center justify-center"></span>
+                        </a>
                         <a href="{{ route('profil') }}" class="hover:text-paille transition-colors">Mon profil</a>
                         <form method="POST" action="{{ route('deconnexion') }}">
                             @csrf
@@ -53,6 +65,17 @@
             <div x-show="menuOuvert" x-cloak class="md:hidden pb-4 space-y-1 text-sm border-t border-creme/10 pt-3">
                 <a href="{{ route('catalogue') }}" class="block py-2 hover:text-paille">Catalogue</a>
                 @auth
+                    @if(auth()->user()->role === 'acheteur')
+                        <a href="{{ route('espace.acheteur') }}" class="block py-2 hover:text-paille">Mon espace</a>
+                        <a href="{{ route('mes-commandes') }}" class="block py-2 hover:text-paille">Commandes</a>
+                        <a href="{{ route('mes-besoins') }}" class="block py-2 hover:text-paille">Besoins</a>
+                    @elseif(auth()->user()->role === 'producteur')
+                        <a href="{{ route('espace.producteur') }}" class="block py-2 hover:text-paille">Mon espace</a>
+                        <a href="{{ route('mes-annonces') }}" class="block py-2 hover:text-paille">Mes annonces</a>
+                        <a href="{{ route('demandes') }}" class="block py-2 hover:text-paille">Demandes</a>
+                        <a href="{{ route('besoins-achat') }}" class="block py-2 hover:text-paille">Besoins</a>
+                    @endif
+                    <a href="{{ route('notifications') }}" class="block py-2 hover:text-paille">Notifications</a>
                     <a href="{{ route('profil') }}" class="block py-2 hover:text-paille">Mon profil</a>
                     <form method="POST" action="{{ route('deconnexion') }}">
                         @csrf
@@ -99,5 +122,19 @@
     </footer>
 
     @stack('scripts')
+    <script>
+    // Pastille du nombre de notifications non lues (API stateful).
+    function notificationsBadge() {
+        return {
+            nonLues: 0,
+            async init() {
+                const { ok, data } = await api('/api/notifications');
+                if (ok && data && data.data) {
+                    this.nonLues = data.data.filter(n => !n.lu).length;
+                }
+            },
+        };
+    }
+    </script>
 </body>
 </html>

@@ -42,5 +42,41 @@
         </div>
         <x-pagination :paginator="$avis" />
     @endif
+
+    @auth
+        @if(auth()->id() !== $producteur->id)
+            <div class="mt-8" x-data="signalement({{ $producteur->id }}, 'compte')">
+                <button @click="ouvert = !ouvert" class="text-xs text-gris hover:text-terre underline">Signaler ce compte</button>
+                <div x-show="ouvert" x-cloak class="mt-3 space-y-2 bg-white rounded-lg border border-encre/10 p-4 max-w-md">
+                    <label class="block text-xs font-medium" for="motif-compte">Motif</label>
+                    <input id="motif-compte" x-model="motif" maxlength="80" class="w-full rounded border border-gris/40 px-3 py-1.5 text-xs">
+                    <label class="block text-xs font-medium" for="desc-compte">Description (facultatif)</label>
+                    <textarea id="desc-compte" x-model="description" rows="2" class="w-full rounded border border-gris/40 px-3 py-1.5 text-xs"></textarea>
+                    <x-bouton taille="petite" @click="envoyer()" x-bind:disabled="enCours || !motif.trim()">Envoyer</x-bouton>
+                    <p x-show="message" x-text="message" class="text-xs" :class="succes ? 'text-foret' : 'text-terre'"></p>
+                </div>
+            </div>
+        @endif
+    @endauth
 </section>
 @endsection
+
+@push('scripts')
+<script>
+function signalement(cibleId, type) {
+    return {
+        ouvert: false, motif: '', description: '', enCours: false, message: '', succes: false,
+        async envoyer() {
+            this.enCours = true; this.message = ''; this.succes = false;
+            const corps = type === 'annonce'
+                ? { annonce_id: cibleId, motif: this.motif.trim(), description: this.description || null }
+                : { compte_vise_id: cibleId, motif: this.motif.trim(), description: this.description || null };
+            const { ok, data } = await api('/api/signalements', { method: 'POST', body: corps });
+            if (ok) { this.succes = true; this.message = 'Signalement enregistré. Merci.'; this.ouvert = false; }
+            else { this.message = data?.message || 'Envoi impossible.'; }
+            this.enCours = false;
+        },
+    };
+}
+</script>
+@endpush
