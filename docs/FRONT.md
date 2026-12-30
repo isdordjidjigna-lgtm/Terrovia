@@ -133,3 +133,99 @@ node captures.mjs   # nécessite playwright (devDependency) + Edge/Chrome
   connexion acheteur → demande (contrôle min) → acceptation producteur →
   coordonnées → confirmation réception → avis 5★.
 - `captures-f2.mjs` : captures des pages F2 à 1440/834/390 dans `docs/captures/`.
+
+## F3 — Administration + finition
+
+### Pages admin (toutes sous `role.web:admin`, préfixe `/admin`)
+
+| Route | Vue | API |
+|---|---|---|
+| `/admin` | `pages/admin/tableau-de-bord` | `GET /api/admin/indicateurs` |
+| `/admin/utilisateurs` | `pages/admin/utilisateurs` | `GET /api/admin/utilisateurs`, PATCH `…/suspendre|reactiver` (motif) |
+| `/admin/annonces` | `pages/admin/annonces` | `GET /api/admin/annonces`, PATCH masquer/afficher, DELETE (motif) |
+| `/admin/annonces/{id}` | `pages/admin/annonce` | `GET /api/admin/annonces/{id}` (ajout F3) |
+| `/admin/moderation` | `pages/admin/moderation` | `GET /api/admin/signalements`, PATCH `…/{id}` ; `GET /api/admin/avis` (ajout F3), PATCH masquer/afficher |
+| `/admin/commandes` | `pages/admin/commandes` | `GET /api/admin/commandes` (lecture seule) |
+| `/admin/commandes/{id}` | `pages/admin/commande` | `GET /api/commandes/{id}` (admin autorisé, historique inclus) |
+| `/admin/journal` | `pages/admin/journal` | `GET /api/admin/journal` (filtres action/admin/période) |
+| `/admin/stocks` | `pages/admin/stocks` | `GET /api/admin/annonces?per_page=100` (lecture seule) |
+
+### Choix techniques F3
+
+- **Dialogue à motif obligatoire** : composant `x-dialogue-motif` + helper
+  `window.motifDialog()` dans `app.js`. L'action reçoit le motif et renvoie
+  `true` ou un message d'erreur (affiché dans le dialogue, y compris les 422
+  de l'API). Bouton « Confirmer » désactivé tant que le motif est vide.
+- **Auto-suspension** : l'API refuse (403) et le front masque le bouton sur sa
+  propre ligne (« (vous) »).
+- **Stock faible** : pas de quantité initiale en base → seuil =
+  `max(quantite_min, 10)` calculé côté client sur la liste complète
+  (`per_page=100`, ajouté à l'endpoint admin annonces).
+- **Modération** : actions directes sur la cible du signalement (masquer
+  l'annonce, suspendre le compte) sans quitter la page.
+
+### Accessibilité — contrastes WCAG AA (palette inchangée)
+
+Calculés sur les couples réellement utilisés :
+
+| Couleurs | Ratio | Verdict |
+|---|---|---|
+| encre #181818 / creme #f8f8f0 | 16,64 | OK |
+| creme / encre (nav, footer) | 16,64 | OK |
+| foret #206040 / creme | 7,01 | OK |
+| foret-fonce #103828 / creme | 12,16 | OK |
+| foret-fonce / foret-doux #e8f0e8 | 11,16 | OK |
+| terre #705030 / creme | 6,83 | OK |
+| terre / paille #f8f0c8 | 6,35 | OK |
+| gris #585858 / creme | 6,67 | OK |
+| paille #f8f0c8 / encre | 15,46 | OK |
+| foret / foret-doux | 6,43 | OK |
+| creme / foret (boutons) | 7,01 | OK |
+| **brume #909090 / blanc** | **3,19** | **ÉCHEC AA texte normal** (passe seulement en « grand texte » ≥ 3:1) |
+
+**Échec signalé (couleurs non modifiées, consigne respectée)** : `brume`
+sert aux textes tertiaires (dates, indications). Pour un usage en petit
+texte, le seuil AA 4,5:1 n'est pas atteint (3,19). Recommandation si le
+projet évolue : réserver `brume` aux grands textes ou l'assombrir.
+
+Autres points : `<html lang="fr">`, titres de page par écran
+(`@section('titre')`), labels sur tous les champs, `aria-invalid` /
+`aria-describedby` sur les erreurs de saisie, dialogue modal avec
+`role="dialog"`, `aria-modal`, fermeture Échap, focus visible
+(`focus:ring`), parcours clavier complet (Tab/Entrée, radios d'avis
+navigables aux flèches).
+
+### Performance
+
+- `npm run build` : CSS 25,9 kB + JS 54 kB (gzip ~24 kB total) — pas de
+  framework lourd, Alpine seulement.
+- Images : `loading="lazy"`, `object-cover` ; pas de redimensionnement
+  serveur (les photos uploadées sont stockées telles quelles — voir écarts).
+- Lighthouse mobile : voir `docs/LIGHTHOUSE.md` (chiffres mesurés).
+
+### Réinitialisation démo
+
+```bash
+php artisan terrovia:reinitialiser-demo --force   # migrate:fresh + DemoSeeder
+```
+
+Refuse de tourner si `APP_ENV=production`.
+
+## Écarts avec les maquettes (F1–F3)
+
+- **Couleurs** : palette extraite par analyse de pixels du PNG Figma ;
+  l'affectation des teintes aux éléments (fonds vs accents) est une
+  interprétation — à valider visuellement contre les maquettes.
+- **Textes** : rédigés en français cohérents avec l'esprit des maquettes,
+  pas copiés à l'identique (le PNG géant n'est pas lisible par OCR).
+- **Mobile** : les listes utilisent des cartes empilées responsives
+  (`grid` + `md:`) plutôt qu'une transformation table→cartes dédiée ;
+  à affiner pour coller au pixel près aux maquettes M04/M05/M06.
+- **Stocks (admin)** : la « quantité initiale » n'existe pas en base ;
+  le filtre « stock faible » utilise `max(quantite_min, 10)` comme seuil
+  (documenté dans la page). Aucune modification de stock par l'admin.
+- **Photos** : uploadées telles quelles (pas de redimensionnement
+  serveur) ; `loading="lazy"` côté affichage.
+- **Accessibilité** : un couple de couleurs échoue AA en petit texte
+  (`brume` sur blanc, 3,19 — voir tableau des contrastes). Couleurs
+  conservées conformément à la consigne.

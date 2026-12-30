@@ -44,4 +44,40 @@ window.api = async function (url, options = {}) {
     return { ok: reponse.ok, status: reponse.status, data };
 };
 
+/*
+| Dialogue « action à motif obligatoire » — utilisé par les pages admin.
+| motifDialog() retourne l'état Alpine ; action(motif) doit renvoyer
+| true (succès) ou une chaîne = message d'erreur affiché dans le dialogue.
+*/
+window.motifDialog = function () {
+    return {
+        ouvert: false, titre: '', description: '', motif: '', erreur: '', enCours: false,
+        _action: null,
+        ouvrir(titre, description, action) {
+            this.titre = titre;
+            this.description = description;
+            this._action = action;
+            this.motif = '';
+            this.erreur = '';
+            this.ouvert = true;
+        },
+        fermer() {
+            this.ouvert = false;
+            this._action = null;
+        },
+        async envoyer() {
+            if (!this.motif.trim() || this.enCours || !this._action) return;
+            this.enCours = true;
+            this.erreur = '';
+            const resultat = await this._action(this.motif.trim());
+            this.enCours = false;
+            if (resultat === true) {
+                this.fermer();
+            } else {
+                this.erreur = resultat || 'Action impossible.';
+            }
+        },
+    };
+};
+
 Alpine.start();

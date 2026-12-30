@@ -28,6 +28,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/espace', [PageController::class, 'espace'])->name('espace');
 });
 
+// --- Administration (maquettes 17-20, 32-35, M-admin) ---
+Route::middleware(['auth', 'role.web:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [PageController::class, 'adminTableauDeBord'])->name('tableau-de-bord');
+    Route::get('/utilisateurs', [PageController::class, 'adminUtilisateurs'])->name('utilisateurs');
+    Route::get('/annonces', [PageController::class, 'adminAnnonces'])->name('annonces');
+    Route::get('/annonces/{annonce}', [PageController::class, 'adminAnnonce'])->name('annonce');
+    Route::get('/moderation', [PageController::class, 'adminModeration'])->name('moderation');
+    Route::get('/commandes', [PageController::class, 'adminCommandes'])->name('commandes');
+    Route::get('/commandes/{commande}', [PageController::class, 'adminCommande'])->name('commande');
+    Route::get('/journal', [PageController::class, 'adminJournal'])->name('journal');
+    Route::get('/stocks', [PageController::class, 'adminStocks'])->name('stocks');
+});
+
 // --- Espace acheteur (maquettes 11, 13-16, 26-31) ---
 Route::middleware(['auth', 'role.web:acheteur'])->group(function () {
     Route::get('/espace/acheteur', [PageController::class, 'espaceAcheteur'])->name('espace.acheteur');

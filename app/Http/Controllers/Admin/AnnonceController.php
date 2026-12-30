@@ -33,9 +33,19 @@ class AnnonceController extends Controller
             })
             ->with(['categorie:id,nom', 'producteur:id,nom,ville,region'])
             ->latest('created_at')
-            ->paginate(15);
+            ->paginate(min($request->integer('per_page', 15), 100));
 
         return response()->json($annonces);
+    }
+
+    /**
+     * GET /api/admin/annonces/{annonce} — détail complet (tous statuts).
+     */
+    public function show(Annonce $annonce): JsonResponse
+    {
+        return response()->json([
+            'annonce' => $annonce->load(['categorie:id,nom', 'producteur:id,nom,ville,region,telephone,email']),
+        ]);
     }
 
     /**

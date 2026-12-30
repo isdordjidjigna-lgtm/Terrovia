@@ -30,6 +30,14 @@
                             <a href="{{ route('mes-annonces') }}" class="hover:text-paille transition-colors">Mes annonces</a>
                             <a href="{{ route('demandes') }}" class="hover:text-paille transition-colors">Demandes</a>
                             <a href="{{ route('besoins-achat') }}" class="hover:text-paille transition-colors">Besoins</a>
+                        @elseif(auth()->user()->role === 'admin')
+                            <a href="{{ route('admin.tableau-de-bord') }}" class="hover:text-paille transition-colors">Administration</a>
+                            <a href="{{ route('admin.utilisateurs') }}" class="hover:text-paille transition-colors">Utilisateurs</a>
+                            <a href="{{ route('admin.annonces') }}" class="hover:text-paille transition-colors">Annonces</a>
+                            <a href="{{ route('admin.moderation') }}" class="hover:text-paille transition-colors">Modération</a>
+                            <a href="{{ route('admin.commandes') }}" class="hover:text-paille transition-colors">Commandes</a>
+                            <a href="{{ route('admin.journal') }}" class="hover:text-paille transition-colors">Journal</a>
+                            <a href="{{ route('admin.stocks') }}" class="hover:text-paille transition-colors">Stocks</a>
                         @endif
                         <a href="{{ route('notifications') }}" class="relative hover:text-paille transition-colors">
                             Notifications
@@ -74,6 +82,14 @@
                         <a href="{{ route('mes-annonces') }}" class="block py-2 hover:text-paille">Mes annonces</a>
                         <a href="{{ route('demandes') }}" class="block py-2 hover:text-paille">Demandes</a>
                         <a href="{{ route('besoins-achat') }}" class="block py-2 hover:text-paille">Besoins</a>
+                    @elseif(auth()->user()->role === 'admin')
+                        <a href="{{ route('admin.tableau-de-bord') }}" class="block py-2 hover:text-paille">Administration</a>
+                        <a href="{{ route('admin.utilisateurs') }}" class="block py-2 hover:text-paille">Utilisateurs</a>
+                        <a href="{{ route('admin.annonces') }}" class="block py-2 hover:text-paille">Annonces</a>
+                        <a href="{{ route('admin.moderation') }}" class="block py-2 hover:text-paille">Modération</a>
+                        <a href="{{ route('admin.commandes') }}" class="block py-2 hover:text-paille">Commandes</a>
+                        <a href="{{ route('admin.journal') }}" class="block py-2 hover:text-paille">Journal</a>
+                        <a href="{{ route('admin.stocks') }}" class="block py-2 hover:text-paille">Stocks</a>
                     @endif
                     <a href="{{ route('notifications') }}" class="block py-2 hover:text-paille">Notifications</a>
                     <a href="{{ route('profil') }}" class="block py-2 hover:text-paille">Mon profil</a>

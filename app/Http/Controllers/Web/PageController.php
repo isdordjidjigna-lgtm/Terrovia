@@ -121,7 +121,7 @@ class PageController extends Controller
     {
         return redirect()->route(match (Auth::user()->role) {
             'producteur' => 'espace.producteur',
-            'admin' => 'profil',
+            'admin' => 'admin.tableau-de-bord',
             default => 'espace.acheteur',
         });
     }
@@ -212,5 +212,62 @@ class PageController extends Controller
     public function notifications(): View
     {
         return view('pages.notifications');
+    }
+
+    // ---------------- F3 : administration ----------------
+    // Coquilles Blade + fetch /api/admin/* (stateful). Aucune règle métier ici.
+
+    /** GET /admin — tableau de bord (maquette 17). */
+    public function adminTableauDeBord(): View
+    {
+        return view('pages.admin.tableau-de-bord');
+    }
+
+    /** GET /admin/utilisateurs — comptes (maquette 20). */
+    public function adminUtilisateurs(): View
+    {
+        return view('pages.admin.utilisateurs');
+    }
+
+    /** GET /admin/annonces — toutes les annonces (maquette 32). */
+    public function adminAnnonces(): View
+    {
+        return view('pages.admin.annonces');
+    }
+
+    /** GET /admin/annonces/{annonce} — détail (maquette 33). */
+    public function adminAnnonce(Annonce $annonce): View
+    {
+        return view('pages.admin.annonce', ['annonceId' => $annonce->id]);
+    }
+
+    /** GET /admin/moderation — signalements + avis (maquette 18). */
+    public function adminModeration(): View
+    {
+        return view('pages.admin.moderation');
+    }
+
+    /** GET /admin/commandes — lecture seule (maquette 34). */
+    public function adminCommandes(): View
+    {
+        return view('pages.admin.commandes');
+    }
+
+    /** GET /admin/commandes/{commande} — détail + historique. */
+    public function adminCommande(Commande $commande): View
+    {
+        return view('pages.admin.commande', ['commandeId' => $commande->id]);
+    }
+
+    /** GET /admin/journal — journal d'actions (maquette 35). */
+    public function adminJournal(): View
+    {
+        return view('pages.admin.journal');
+    }
+
+    /** GET /admin/stocks — quantités restantes, lecture seule (maquette 19). */
+    public function adminStocks(): View
+    {
+        return view('pages.admin.stocks');
     }
 }

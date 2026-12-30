@@ -7,13 +7,36 @@ use App\Http\Requests\MotifActionRequest;
 use App\Models\Avis;
 use App\Models\JournalAction;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
- * Modération des avis (S5) : masquer/afficher uniquement.
+ * Modération des avis (S5) : liste, masquer/afficher uniquement.
  * Aucune route ne permet de modifier le contenu ou la note (EF-35).
  */
 class AvisController extends Controller
 {
+    /**
+     * GET /api/admin/avis — liste paginée des avis.
+     * Filtres : masque (true/false), destinataire_id, q (commentaire).
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $avis = Avis::with([
+            'auteur:id,nom',
+            'destinataire:id,nom',
+            'commande.annonce:id,titre',
+        ])
+            ->when($request->filled('masque'), fn ($q) => $q->where('masque', $request->boolean('masque')))
+            ->when($request->filled('destinataire_id'), fn ($q) => $q->where('destinataire_id', $request->integer('destinataire_id')))
+            ->when($request->filled('q'), function ($q) use ($request) {
+                $q->where('commentaire', 'like', '%'.$request->string('q')->trim().'%');
+            })
+            ->latest('id')
+            ->paginate(15);
+
+        return response()->json($avis);
+    }
+
     /** PATCH /api/admin/avis/{avis}/masquer — motif obligatoire, journalisé. */
     public function masquer(MotifActionRequest $request, Avis $avis): JsonResponse
     {

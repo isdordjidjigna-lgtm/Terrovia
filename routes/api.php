@@ -122,6 +122,7 @@ Route::middleware(['auth:sanctum', 'compte.actif', 'role:admin'])->group(functio
 
     // Modération des annonces.
     Route::get('/admin/annonces', [AdminAnnonceController::class, 'index']);
+    Route::get('/admin/annonces/{annonce}', [AdminAnnonceController::class, 'show']);
     Route::patch('/admin/annonces/{annonce}/masquer', [AdminAnnonceController::class, 'masquer']);
     Route::patch('/admin/annonces/{annonce}/afficher', [AdminAnnonceController::class, 'afficher']);
     Route::delete('/admin/annonces/{annonce}', [AdminAnnonceController::class, 'destroy']);
@@ -133,6 +134,7 @@ Route::middleware(['auth:sanctum', 'compte.actif', 'role:admin'])->group(functio
     Route::get('/admin/besoins', [AdminBesoinController::class, 'index']);
 
     // Modération des avis et signalements, journal, indicateurs.
+    Route::get('/admin/avis', [AdminAvisController::class, 'index']);
     Route::patch('/admin/avis/{avis}/masquer', [AdminAvisController::class, 'masquer']);
     Route::patch('/admin/avis/{avis}/afficher', [AdminAvisController::class, 'afficher']);
     Route::get('/admin/signalements', [AdminSignalementController::class, 'index']);
